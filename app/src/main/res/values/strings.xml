@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">shadowTV</string>
+    <string name="smart_mirroring_title">المطابقة الذكية — shadowTV</string>
+    <string name="wifi_connecting">جاري التحقق من شبكة Wi-Fi…</string>
+    <string name="available_devices">الأجهزة المتاحة</string>
+    <string name="connect_btn">اتصال</string>
+    <string name="disconnect_btn">قطع الاتصال</string>
+    <string name="connected_status">متصل</string>
+    <string name="open_apps_screen">فتح واجهة التطبيقات وبث الشاشة</string>
+    <string name="add_ip_manually">إضافة شاشة عبر عنوان IP يدوياً</string>
+    <string name="wireless_display_system">بث لاسلكي للنظام (Miracast)</string>
+
+    <!-- الواجهة الثانية -->
+    <string name="apps_screen_title">التطبيقات وبث الشاشة</string>
+    <string name="search_apps_hint">ابحث في جميع التطبيقات…</string>
+    <string name="popup_cast_full_screen_title">اعرض الشاشة حق الهاتف كاملة على الشاشة</string>
+    <string name="popup_cast_full_screen_desc">سيتم بث شاشة هاتفك بالكامل مباشرة إلى التلفزيون المتصل مع عرض أي تطبيق تقوم بتشغيله فوراً.</string>
+    <string name="popup_cast_full_screen_action">اعرض الشاشة حق الهاتف كاملة على الشاشة</string>
+    <string name="popup_choose_app_first">اختيار تطبيق من القائمة أولاً</string>
+    <string name="stop_casting">إيقاف البث</string>
+</resources>

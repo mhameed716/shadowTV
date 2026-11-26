@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- TV Outer Frame -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M28,34h52c2.2,0 4,1.8 4,4v28c0,2.2 -1.8,4 -4,4H60v6h8v4H40v-4h8v-6H28c-2.2,0 -4,-1.8 -4,-4V38c0,-2.2 1.8,-4 4,-4zM30,40v24h48V40H30z" />
+    <!-- Cast waves inside TV -->
+    <path
+        android:fillColor="#E7E2FA"
+        android:pathData="M34,58v4h4c0,-2.2 -1.8,-4 -4,-4zM34,52v3c3.9,0 7,3.1 7,7h3c0,-5.5 -4.5,-10 -10,-10zM34,46v3c7.2,0 13,5.8 13,13h3c0,-8.8 -7.2,-16 -16,-16z" />
+</vector>

@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>shadowTV — معاينة تطبيق بث شاشة الهاتف</title>
+  <style>
+    :root {
+      --purple: #5C4DB1;
+      --purple-dark: #463894;
+      --purple-soft: #F1EEFC;
+      --bg: #F4F4F9;
+      --card: #FFFFFF;
+      --border: #E6E6F0;
+      --text: #18181F;
+      --muted: #6E6E7E;
+      --green: #1F9D63;
+      --red: #E53935;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
+    body {
+      background: linear-gradient(160deg, #ECE9FA 0%, #F7F7FB 55%, #ECEAF8 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 12px 40px;
+    }
+    .page-wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (min-width: 840px) {
+      .page-wrap {
+        grid-template-columns: 400px 1fr;
+      }
+    }
+
+    /* Top Switcher */
+    .mode-tabs {
+      display: flex;
+      gap: 8px;
+      background: #fff;
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(30, 20, 80, 0.05);
+    }
+    .mode-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .mode-tab.active {
+      background: var(--purple);
+      color: #fff;
+    }
+
+    /* Phone Shell */
+    .phone-frame {
+      background: var(--bg);
+      border-radius: 30px;
+      border: 6px solid #22222E;
+      overflow: hidden;
+      box-shadow: 0 18px 45px rgba(24, 20, 60, 0.16);
+      position: relative;
+      min-height: 690px;
+      display: flex;
+      flex-direction: column;
+    }
+    .status-bar {
+      background: #fff;
+      padding: 8px 18px 4px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #444;
+      direction: ltr;
+    }
+    .app-bar {
+      background: #fff;
+      height: 54px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .app-bar-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: var(--text);
+      font-size: 17px;
+    }
+    .icon-btn:hover { background: #f0f0f6; }
+
+    .screen-body {
+      padding: 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+    .hidden { display: none !important; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .circle-purple {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--purple);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 20px;
+    }
+    .card-title { font-size: 15px; font-weight: 700; }
+    .card-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .connected-tag {
+      font-size: 12.5px;
+      color: var(--purple);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .hint-text {
+      font-size: 11.5px;
+      color: #888898;
+      line-height: 1.6;
+      margin-top: 10px;
+    }
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: var(--purple);
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: 0.18s;
+    }
+    .btn-primary:hover { background: var(--purple-dark); }
+
+    .btn-outline {
+      width: 100%;
+      border: 1px solid #CFCFE0;
+      background: #fff;
+      color: var(--purple);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .device-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 4px;
+      border-bottom: 1px solid #F2F2F7;
+    }
+    .device-item:last-child { border-bottom: none; }
+    .pill-btn {
+      border: 1px solid #CFCFE0;
+      background: #fff;
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .pill-btn.active {
+      border-color: var(--purple);
+      color: var(--purple);
+      background: var(--purple-soft);
+    }
+
+    /* Screen 2 Banner & Apps Grid */
+    .cast-banner {
+      background: var(--purple-soft);
+      border: 1px solid #D5CDF7;
+      border-radius: 16px;
+      padding: 13px;
+    }
+    .search-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0 12px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .search-box input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 13px;
+      background: transparent;
+    }
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .app-tile {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .app-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--purple);
+    }
+    .app-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      color: #fff;
+    }
+    .app-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    /* Popup Modal inside Phone */
+    .popup-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(16, 14, 32, 0.52);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+      backdrop-filter: blur(2px);
+    }
+    .popup-card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 22px 18px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+      animation: popIn 0.22s ease-out;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .popup-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--purple);
+      color: #fff;
+      font-size: 28px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 14px;
+    }
+    .popup-title {
+      font-size: 17.5px;
+      font-weight: 800;
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .popup-badge {
+      display: inline-block;
+      margin-top: 8px;
+      background: var(--purple-soft);
+      color: var(--purple);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .popup-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-top: 10px;
+    }
+    .btn-ghost {
+      margin-top: 8px;
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Right Side: Simulated TV + APK Download Guide */
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .tv-simulator {
+      background: #111119;
+      border: 8px solid #2A2A38;
+      border-radius: 20px;
+      padding: 18px;
+      color: #fff;
+      min-height: 270px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.18);
+    }
+    .tv-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #B4B4C8;
+    }
+    .live-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 11.5px;
+      background: rgba(255,255,255,0.08);
+    }
+    .live-dot.streaming {
+      background: rgba(229, 57, 53, 0.22);
+      color: #FF8A80;
+    }
+    .tv-center {
+      text-align: center;
+      padding: 26px 10px;
+    }
+    .tv-center h3 { font-size: 19px; margin-bottom: 8px; }
+    .tv-center p { font-size: 13px; color: #A6A6BC; line-height: 1.6; }
+
+    .info-panel {
+      background: #fff;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      padding: 18px;
+    }
+    .info-panel h2 {
+      font-size: 16px;
+      color: var(--purple);
+      margin-bottom: 10px;
+    }
+    .steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      color: #333;
+      line-height: 1.6;
+    }
+    .steps li {
+      background: #F8F7FC;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border-right: 3px solid var(--purple);
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-wrap">
+  <!-- عمود معاينة الهاتف التفاعلية -->
+  <div>
+    <div class="mode-tabs">
+      <button class="mode-tab active" id="tabScreen1" onclick="switchScreen(1)">1. واجهة الاتصال</button>
+      <button class="mode-tab" id="tabScreen2" onclick="switchScreen(2)">2. واجهة التطبيقات + المنبثقة</button>
+    </div>
+
+    <div class="phone-frame">
+      <div class="status-bar">
+        <span>11:52</span>
+        <span>Wi-Fi • 85% 🔋</span>
+      </div>
+
+      <!-- الواجهة الأولى: واجهة الاتصال -->
+      <div id="screen1" style="display:flex;flex-direction:column;flex:1;">
+        <div class="app-bar">
+          <span class="app-bar-title">المطابقة الذكية</span>
+          <button class="icon-btn" title="مساعدة" onclick="alert('اختر شاشة التلفزيون (مثل TUBIO) للانتقال تلقائياً إلى واجهة جميع التطبيقات وبث الشاشة كاملة.')">؟</button>
+        </div>
+
+        <div class="screen-body">
+          <div class="card">
+            <div class="row">
+              <div class="circle-purple">📺</div>
+              <div>
+                <div class="card-title">التوصيل بجهاز النسخ المتطابق</div>
+                <div class="card-sub">الاتصال بشبكة Wi-Fi: "VORTEX-3-A1F1"</div>
+                <div class="connected-tag" id="s1ConnectedText">متصل بـ: TUBIO [192.168.0.232]</div>
+              </div>
+            </div>
+            <p class="hint-text">
+              عند توصيل الشاشة يتوفر بث شاشة الهاتف كاملة عبر Wi-Fi / DLNA مع تشغيل جميع تطبيقات الهاتف مباشرة.
+            </p>
+            <button class="btn-primary" onclick="switchScreen(2, true)">
+              الانتقال إلى واجهة جميع التطبيقات وبث الشاشة
+            </button>
+          </div>
+
+          <div class="section-head">
+            <span>الأجهزة المتاحة على الشبكة</span>
+            <button class="icon-btn" onclick="rescanDevices()" title="تحديث">↻</button>
+          </div>
+
+          <div class="card" id="deviceListCard"></div>
+
+          <div class="card">
+            <div class="card-sub" style="margin-bottom:8px;font-weight:700;">خيارات مساعدة للاتصال</div>
+            <button class="btn-outline" onclick="promptManualIp()">
+              + إضافة عنوان IP للشاشة يدوياً (مثل 192.168.0.232)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- الواجهة الثانية: جميع التطبيقات + الواجهة المنبثقة -->
+      <div id="screen2" class="hidden" style="display:flex;flex-direction:column;flex:1;">
+        <div class="app-bar">
+          <div class="row" style="gap:6px;">
+            <button class="icon-btn" onclick="switchScreen(1)">❯</button>
+            <div>
+              <div class="app-bar-title" style="font-size:15.5px;">جميع التطبيقات وبث الشاشة</div>
+              <div style="font-size:10.5px;color:var(--muted);" id="appCountLabel">جميع تطبيقات الهاتف (16 تطبيق)</div>
+            </div>
+          </div>
+          <button class="pill-btn active" style="padding:5px 11px;font-size:11.5px;" onclick="openPopup()">بث كامل</button>
+        </div>
+
+        <div class="screen-body">
+          <div class="cast-banner">
+            <div class="row" style="justify-content:space-between;">
+              <div class="row">
+                <div class="circle-purple" style="width:38px;height:38px;font-size:17px;">📡</div>
+                <div>
+                  <div style="font-size:13px;font-weight:700;" id="s2TargetTv">الشاشة: TUBIO [192.168.0.232]</div>
+                  <div style="font-size:11.5px;color:var(--purple);" id="s2CastState">جاهز لعرض شاشة الهاتف كاملة</div>
+                </div>
+              </div>
+              <button id="btnStopCast" class="pill-btn hidden" style="background:#E53935;color:#fff;border:none;" onclick="stopCasting()">إيقاف</button>
+            </div>
+            <button class="btn-primary" id="btnMainCastFull" onclick="startFullScreenCast()">
+              اعرض الشاشة حق الهاتف كاملة على الشاشة
+            </button>
+          </div>
+
+          <div class="search-box">
+            <span>🔍</span>
+            <input type="text" id="searchInput" placeholder="ابحث في جميع تطبيقات الهاتف…" oninput="renderApps()" />
+          </div>
+
+          <div class="apps-grid" id="appsGrid"></div>
+        </div>
+
+        <!-- الواجهة المنبثقة في الواجهة الثانية -->
+        <div id="castPopup" class="popup-backdrop">
+          <div class="popup-card">
+            <div class="popup-icon">📲</div>
+            <div class="popup-title">اعرض الشاشة حق الهاتف كاملة على الشاشة</div>
+            <div class="popup-badge" id="popupDeviceBadge">الشاشة المتصلة: TUBIO [192.168.0.232]</div>
+            <p class="popup-desc">
+              اضغط على الزر بالأسفل لبدء بث شاشة هاتفك بالكامل مباشرة إلى التلفزيون، ويمكنك بعدها فتح أي تطبيق ليظهر فوراً على الشاشة الكبيرة.
+            </p>
+            <button class="btn-primary" style="margin-top:16px;" onclick="startFullScreenCast()">
+              اعرض الشاشة حق الهاتف كاملة على الشاشة
+            </button>
+            <button class="btn-ghost" onclick="closePopup()">
+              تصفح جميع التطبيقات أولاً
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- العمود الجانبي: محاكاة شاشة التلفزيون + شرح التطبيق الحقيقي -->
+  <div class="side-col">
+    <div class="tv-simulator">
+      <div class="tv-top">
+        <span id="tvModelLabel">📺 شاشة التلفزيون: TUBIO [192.168.0.232]</span>
+        <span class="live-dot" id="tvLiveBadge">⚪ بانتظار بدء البث</span>
+      </div>
+      <div class="tv-center" id="tvScreenContent">
+        <h3>شاشة التلفزيون جاهزة للاستقبال</h3>
+        <p>قم بالضغط على «اعرض الشاشة حق الهاتف كاملة على الشاشة» في الواجهة المنبثقة أو اختر أي تطبيق من الواجهة الثانية لتجربة البث.</p>
+      </div>
+      <div style="font-size:11px;color:#777790;display:flex;justify-content:space-between;direction:ltr;">
+        <span>DLNA AVTransport • MPEG-TS H.264</span>
+        <span>http://192.168.0.x:8765/live.ts</span>
+      </div>
+    </div>
+
+    <div class="info-panel">
+      <h2>تم بناء تطبيق الأندرويد الحقيقي (shadowTV) بالكامل!</h2>
+      <ul class="steps">
+        <li><strong>الواجهة الأولى (ConnectionActivity):</strong> تكتشف شاشة <code>TUBIO [192.168.0.232]</code> وجميع شاشات DLNA/UPnP على نفس شبكة الـ Wi-Fi تلقائياً، مع دعم إدخال عنوان IP يدوياً وحفظ آخر شاشة متصلة.</li>
+        <li><strong>الواجهة الثانية (AppsActivity):</strong> تعرض <strong>جميع التطبيقات المثبتة</strong> على الهاتف مع البحث الفوري، وعند اختيار أي تطبيق يبدأ البث المباشر للشاشة ويفتح التطبيق فوراً.</li>
+        <li><strong>الواجهة المنبثقة التلقائية:</strong> تظهر فور الدخول للواجهة الثانية بعنوان <strong>«اعرض الشاشة حق الهاتف كاملة على الشاشة»</strong> مع بقاء زر دائم للوصول إليها في أي وقت.</li>
+        <li><strong>بث حقيقي لشاشات DLNA / TUBIO:</strong> يستخدم التطبيق <code>MediaProjection</code> + ترميز عتادي <code>H.264 MediaCodec</code> عبر بث <code>MPEG-TS</code> مباشر يرسل تلقائياً إلى التلفزيون عبر بروتوكول UPnP AVTransport (الميزة غير المتوفرة في تطبيق الهاتف الافتراضي!).</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  const devices = [
+    { name: 'TUBIO', ip: '192.168.0.232' },
+    { name: 'Android Smart TV', ip: '192.168.0.145' }
+  ];
+  let connectedDevice = devices[0];
+  let isCasting = false;
+  let activeApp = null;
+
+  const sampleApps = [
+    { name: 'يوتيوب', icon: '▶️', bg: '#FF0000' },
+    { name: 'مشغل الفيديو', icon: '🎬', bg: '#6C5CE7' },
+    { name: 'المعرض', icon: '🖼️', bg: '#00B894' },
+    { name: 'متصفح كروم', icon: '🌐', bg: '#0984E3' },
+    { name: 'واتساب', icon: '💬', bg: '#25D366' },
+    { name: 'تيليجرام', icon: '✈️', bg: '#2AABEE' },
+    { name: 'تيك توك', icon: '🎵', bg: '#1E1E28' },
+    { name: 'شاهد', icon: '📺', bg: '#00C853' },
+    { name: 'نتفليكس', icon: '🍿', bg: '#D63031' },
+    { name: 'فيسبوك', icon: '📘', bg: '#1877F2' },
+    { name: 'إنستغرام', icon: '📷', bg: '#E84393' },
+    { name: 'مدير الملفات', icon: '📁', bg: '#FDCB6E' },
+    { name: 'الموسيقى', icon: '🎧', bg: '#A29BFE' },
+    { name: 'الكاميرا', icon: '📸', bg: '#636E72' },
+    { name: 'الألعاب', icon: '🎮', bg: '#E17055' },
+    { name: 'الإعدادات', icon: '⚙️', bg: '#4A5568' }
+  ];
+
+  function renderDevices() {
+    const card = document.getElementById('deviceListCard');
+    card.innerHTML = devices.map((d, idx) => {
+      const isConn = connectedDevice && connectedDevice.ip === d.ip;
+      return `
+        <div class="device-item">
+          <div class="row">
+            <span style="font-size:22px;">🖥️</span>
+            <div>
+              <div style="font-weight:700;font-size:14.5px;">${d.name}</div>
+              <div style="font-size:12px;color:var(--muted);">[${d.ip}]</div>
+              ${isConn ? '<div style="font-size:11.5px;color:var(--purple);font-weight:700;">متصل</div>' : ''}
+            </div>
+          </div>
+          <button class="pill-btn ${isConn ? 'active' : ''}" onclick="toggleDevice(${idx})">
+            ${isConn ? 'قطع الاتصال' : 'اتصال'}
+          </button>
+        </div>
+      `;
+    }).join('');
+
+    const s1Conn = document.getElementById('s1ConnectedText');
+    if (connectedDevice) {
+      s1Conn.classList.remove('hidden');
+      s1Conn.textContent = `متصل بـ: ${connectedDevice.name} [${connectedDevice.ip}]`;
+      document.getElementById('s2TargetTv').textContent = `الشاشة: ${connectedDevice.name} [${connectedDevice.ip}]`;
+      document.getElementById('popupDeviceBadge').textContent = `الشاشة المتصلة: ${connectedDevice.name} [${connectedDevice.ip}]`;
+      document.getElementById('tvModelLabel').textContent = `📺 شاشة التلفزيون: ${connectedDevice.name} [${connectedDevice.ip}]`;
+    } else {
+      s1Conn.classList.add('hidden');
+      document.getElementById('s2TargetTv').textContent = 'لم يتم تحديد شاشة بعد';
+      document.getElementById('popupDeviceBadge').textContent = 'بث عبر شبكة Wi-Fi المحلية';
+    }
+  }
+
+  function toggleDevice(idx) {
+    const target = devices[idx];
+    if (connectedDevice && connectedDevice.ip === target.ip) {
+      stopCasting();
+      connectedDevice = null;
+      renderDevices();
+    } else {
+      connectedDevice = target;
+      renderDevices();
+      switchScreen(2, true);
+    }
+  }
+
+  function rescanDevices() {
+    renderDevices();
+  }
+
+  function promptManualIp() {
+    const ip = prompt('أدخل عنوان IP الخاص بالشاشة:', '192.168.0.232');
+    if (!ip) return;
+    const existing = devices.find(d => d.ip === ip.trim());
+    if (existing) {
+      connectedDevice = existing;
+    } else {
+      const added = { name: 'TUBIO', ip: ip.trim() };
+      devices.unshift(added);
+      connectedDevice = added;
+    }
+    renderDevices();
+    switchScreen(2, true);
+  }
+
+  function switchScreen(num, autoOpenPopup = false) {
+    document.getElementById('tabScreen1').classList.toggle('active', num === 1);
+    document.getElementById('tabScreen2').classList.toggle('active', num === 2);
+    document.getElementById('screen1').classList.toggle('hidden', num !== 1);
+    document.getElementById('screen2').classList.toggle('hidden', num !== 2);
+    if (num === 2 && (autoOpenPopup || !isCasting)) {
+      openPopup();
+    }
+  }
+
+  function openPopup() {
+    document.getElementById('castPopup').classList.remove('hidden');
+  }
+
+  function closePopup() {
+    document.getElementById('castPopup').classList.add('hidden');
+  }
+
+  function startFullScreenCast(appObj = null) {
+    closePopup();
+    isCasting = true;
+    activeApp = appObj;
+    document.getElementById('btnStopCast').classList.remove('hidden');
+    document.getElementById('s2CastState').textContent = appObj
+      ? `جاري بث الشاشة وتشغيل «${appObj.name}» الآن`
+      : 'جاري بث شاشة الهاتف كاملة مباشرة الآن 🔴';
+    document.getElementById('btnMainCastFull').textContent = 'البث المباشر للشاشة نشط الآن (إظهار النافذة المنبثقة)';
+    document.getElementById('btnMainCastFull').onclick = openPopup;
+
+    const badge = document.getElementById('tvLiveBadge');
+    badge.className = 'live-dot streaming';
+    badge.textContent = '🔴 بث مباشر للشاشة الكاملة';
+
+    const tvContent = document.getElementById('tvScreenContent');
+    if (appObj) {
+      tvContent.innerHTML = `
+        <div style="font-size:44px;margin-bottom:10px;">${appObj.icon}</div>
+        <h3>يُعرض الآن على التلفزيون: ${appObj.name}</h3>
+        <p>يتم بث شاشة الهاتف كاملة بالصورة الحية إلى ${connectedDevice ? connectedDevice.name : 'التلفزيون'} أثناء تشغيل تطبيق ${appObj.name}.</p>
+      `;
+    } else {
+      tvContent.innerHTML = `
+        <div style="font-size:42px;margin-bottom:10px;">📱 ➔ 📺</div>
+        <h3>شاشة الهاتف الكاملة معروضة الآن على التلفزيون!</h3>
+        <p>كل ما يظهر على شاشة هاتفك أو أي تطبيق تضغط عليه في القائمة يظهر مباشرة على شاشة ${connectedDevice ? connectedDevice.name : 'التلفزيون'}.</p>
+      `;
+    }
+  }
+
+  function stopCasting() {
+    isCasting = false;
+    activeApp = null;
+    document.getElementById('btnStopCast').classList.add('hidden');
+    document.getElementById('s2CastState').textContent = 'جاهز لعرض شاشة الهاتف كاملة';
+    const btn = document.getElementById('btnMainCastFull');
+    btn.textContent = 'اعرض الشاشة حق الهاتف كاملة على الشاشة';
+    btn.onclick = () => startFullScreenCast();
+
+    const badge = document.getElementById('tvLiveBadge');
+    badge.className = 'live-dot';
+    badge.textContent = '⚪ تم إيقاف البث';
+
+    document.getElementById('tvScreenContent').innerHTML = `
+      <h3>شاشة التلفزيون جاهزة للاستقبال</h3>
+      <p>قم بالضغط على «اعرض الشاشة حق الهاتف كاملة على الشاشة» أو اختر أي تطبيق لبدء البث من جديد.</p>
+    `;
+  }
+
+  function renderApps() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const filtered = sampleApps.filter(a => a.name.toLowerCase().includes(q));
+    document.getElementById('appCountLabel').textContent = `جميع تطبيقات الهاتف (${filtered.length} تطبيق)`;
+    document.getElementById('appsGrid').innerHTML = filtered.map((a, i) => `
+      <div class="app-tile" onclick='launchApp(${JSON.stringify(a)})'>
+        <div class="app-icon" style="background:${a.bg};">${a.icon}</div>
+        <div class="app-label">${a.name}</div>
+      </div>
+    `).join('');
+  }
+
+  function launchApp(appObj) {
+    startFullScreenCast(appObj);
+  }
+
+  renderDevices();
+  renderApps();
+</script>
+</body>
+</html>
