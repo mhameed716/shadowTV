@@ -5,74 +5,122 @@
     android:background="@drawable/bg_popup_card"
     android:gravity="center_horizontal"
     android:layoutDirection="rtl"
-    android:orientation="vertical"
-    android:padding="24dp">
+    android:orientation="vertical">
 
-    <FrameLayout
-        android:layout_width="68dp"
-        android:layout_height="68dp"
-        android:background="@drawable/bg_circle_purple">
-
-        <ImageView
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:layout_gravity="center"
-            android:src="@drawable/ic_screen_share" />
-    </FrameLayout>
-
-    <TextView
+    <!-- رأس متدرج أنيق للنافذة المنبثقة -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="18dp"
+        android:background="@drawable/bg_popup_header_gradient"
         android:gravity="center"
-        android:lineSpacingExtra="4dp"
-        android:text="اعرض الشاشة حق الهاتف كاملة على الشاشة"
-        android:textColor="@color/text_primary"
-        android:textSize="19sp"
-        android:textStyle="bold" />
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="22dp">
 
-    <TextView
-        android:id="@+id/tvPopupDeviceInfo"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:background="@drawable/bg_live_badge"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="5dp"
-        android:text="الشاشة المتصلة: TUBIO [192.168.0.232]"
-        android:textColor="@color/purple_primary"
-        android:textSize="12sp"
-        android:textStyle="bold" />
+        <FrameLayout
+            android:layout_width="70dp"
+            android:layout_height="70dp"
+            android:background="@drawable/bg_glass_circle">
 
-    <TextView
+            <ImageView
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_screen_share" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tvPopupDeviceInfo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_glass_pill"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="5dp"
+            android:text="📺 الشاشة المتصلة: TUBIO [192.168.0.232]"
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- محتوى النافذة المنبثقة -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:gravity="center"
-        android:lineSpacingExtra="4dp"
-        android:text="اضغط على الزر بالأسفل لبدء بث شاشة هاتفك بالكامل مباشرة إلى التلفزيون، ويمكنك بعدها فتح أي تطبيق ليظهر فوراً على الشاشة الكبيرة."
-        android:textColor="@color/text_secondary"
-        android:textSize="13sp" />
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="22dp">
 
-    <Button
-        android:id="@+id/btnStartFullScreenCast"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:layout_marginTop="20dp"
-        android:backgroundTint="@color/purple_primary"
-        android:text="اعرض الشاشة حق الهاتف كاملة على الشاشة"
-        android:textColor="@color/white"
-        android:textSize="14sp"
-        android:textStyle="bold" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:lineSpacingExtra="4dp"
+            android:text="اعرض الشاشة حق الهاتف كاملة على الشاشة"
+            android:textColor="@color/text_primary"
+            android:textSize="19sp"
+            android:textStyle="bold" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnDismissPopup"
-        style="@style/Widget.Material3.Button.TextButton"
-        android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:layout_marginTop="6dp"
-        android:text="تصفح جميع التطبيقات أولاً"
-        android:textColor="@color/text_secondary"
-        android:textSize="13sp" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:lineSpacingExtra="4dp"
+            android:text="سيتم بث شاشة هاتفك بالكامل مع الصوت الداخلي النقي مباشرة إلى التلفزيون، ويمكنك فتح أي تطبيق ليظهر فوراً بأعلى سلاسة."
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_seg_unselected"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="🔊 صوت داخلي HD"
+                android:textColor="@color/purple_vivid"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_seg_unselected"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="🔴 تسجيل فيديو + صور"
+                android:textColor="@color/purple_vivid"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnStartFullScreenCast"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="18dp"
+            android:backgroundTint="@color/purple_vivid"
+            android:text="اعرض الشاشة حق الهاتف كاملة على الشاشة"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDismissPopup"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="4dp"
+            android:text="تصفح جميع التطبيقات أولاً"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp" />
+    </LinearLayout>
 
 </LinearLayout>

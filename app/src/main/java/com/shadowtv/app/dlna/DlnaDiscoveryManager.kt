@@ -239,6 +239,7 @@ class DlnaDiscoveryManager(private val context: Context) {
         var currentServiceType: String? = null
         var currentControlUrl: String? = null
         var avTransportControlUrl: String? = null
+        var renderingControlUrl: String? = null
 
         var currentTag: String? = null
         var eventType = parser.eventType
@@ -295,6 +296,13 @@ class DlnaDiscoveryManager(private val context: Context) {
                                 urlBase ?: locationUrl,
                                 currentControlUrl!!
                             )
+                        } else if (currentServiceType?.contains("RenderingControl", ignoreCase = true) == true &&
+                            !currentControlUrl.isNullOrBlank()
+                        ) {
+                            renderingControlUrl = resolveControlUrl(
+                                urlBase ?: locationUrl,
+                                currentControlUrl!!
+                            )
                         }
                         insideService = false
                     }
@@ -318,6 +326,7 @@ class DlnaDiscoveryManager(private val context: Context) {
             ipAddress = hostIp,
             locationUrl = locationUrl,
             avTransportControlUrl = avTransportControlUrl,
+            renderingControlUrl = renderingControlUrl,
             manufacturer = manufacturer,
             modelName = modelName,
             isManual = false

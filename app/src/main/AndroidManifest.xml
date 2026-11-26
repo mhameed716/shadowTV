@@ -12,9 +12,13 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
-    <!-- Screen Mirroring Foreground Service (Android 10 - Android 14+) -->
+    <!-- Audio capture (Internal AudioPlaybackCapture + Microphone) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Screen & Audio Mirroring Foreground Service (Android 10 - Android 14+) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Required on Android 11+ to display ALL installed launchable apps in Screen 2 -->
@@ -51,18 +55,18 @@
             </intent-filter>
         </activity>
 
-        <!-- الواجهة الثانية: واجهة عرض جميع التطبيقات + الواجهة المنبثقة -->
+        <!-- الواجهة الثانية: واجهة عرض جميع التطبيقات + الواجهة المنبثقة + التحكم بالصوت -->
         <activity
             android:name=".ui.AppsActivity"
             android:exported="false"
             android:windowSoftInputMode="stateHidden|adjustResize" />
 
-        <!-- خدمة بث شاشة الهاتف المباشر (MediaProjection + DLNA/HTTP Live Stream) -->
+        <!-- خدمة بث شاشة وصوت الهاتف المباشر -->
         <service
             android:name=".service.ScreenCastService"
             android:enabled="true"
             android:exported="false"
-            android:foregroundServiceType="mediaProjection" />
+            android:foregroundServiceType="mediaProjection|microphone" />
 
     </application>
 

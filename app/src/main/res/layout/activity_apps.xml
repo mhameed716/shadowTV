@@ -7,12 +7,12 @@
     android:layoutDirection="rtl"
     android:orientation="vertical">
 
-    <!-- الشريط العلوي للواجهة الثانية -->
+    <!-- الشريط العلوي الأنيق للواجهة الثانية -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="58dp"
+        android:layout_height="60dp"
         android:background="@color/bg_card"
-        android:elevation="2dp"
+        android:elevation="3dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="12dp">
@@ -36,43 +36,45 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="جميع التطبيقات وبث الشاشة"
+                android:text="استوديو البث وجميع التطبيقات"
                 android:textColor="@color/text_primary"
-                android:textSize="18sp"
+                android:textSize="17sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvAppCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="اختر أي تطبيق لتشغيله وبثه على الشاشة"
-                android:textColor="@color/text_muted"
-                android:textSize="11sp" />
+                android:text="اختر أي تطبيق لتشغيله وبثه بالصوت والصورة"
+                android:textColor="@color/purple_vivid"
+                android:textSize="11sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/btnPopupTriggerTop"
             android:layout_width="wrap_content"
             android:layout_height="34dp"
-            android:background="@drawable/bg_pill_filled"
+            android:background="@drawable/bg_cta_gradient"
             android:gravity="center"
-            android:paddingHorizontal="12dp"
-            android:text="بث كامل"
+            android:paddingHorizontal="14dp"
+            android:text="📲 بث كامل"
             android:textColor="@color/white"
             android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- شريط الشاشة المتصلة وزر عرض شاشة الهاتف كاملة الدائم -->
+    <!-- لوحة البث المتدرجة النابضة بالحياة -->
     <LinearLayout
         android:id="@+id/cardFullScreenBanner"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="14dp"
         android:layout_marginTop="12dp"
-        android:background="@drawable/bg_live_badge"
+        android:background="@drawable/bg_hero_gradient"
+        android:elevation="3dp"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="15dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -81,9 +83,9 @@
             android:orientation="horizontal">
 
             <FrameLayout
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@drawable/bg_circle_purple">
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="@drawable/bg_glass_circle">
 
                 <ImageView
                     android:layout_width="22dp"
@@ -104,7 +106,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="الشاشة: TUBIO [192.168.0.232]"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/white"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -113,9 +115,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="جاهز لعرض شاشة الهاتف كاملة"
-                    android:textColor="@color/purple_primary"
-                    android:textSize="12sp" />
+                    android:text="جاهز لعرض الشاشة والصوت بجودة عالية"
+                    android:textColor="#DDD6FE"
+                    android:textSize="11.5sp" />
             </LinearLayout>
 
             <Button
@@ -123,9 +125,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="38dp"
                 android:backgroundTint="@color/status_live_red"
-                android:text="إيقاف البث"
+                android:text="إيقاف"
                 android:textColor="@color/white"
                 android:textSize="12sp"
+                android:textStyle="bold"
                 android:visibility="gone"
                 tools:visibility="visible" />
         </LinearLayout>
@@ -134,11 +137,11 @@
             android:id="@+id/btnFullScreenAction"
             android:layout_width="match_parent"
             android:layout_height="46dp"
-            android:layout_marginTop="12dp"
-            android:backgroundTint="@color/purple_primary"
+            android:layout_marginTop="11dp"
+            android:backgroundTint="@color/white"
             android:text="اعرض الشاشة حق الهاتف كاملة على الشاشة"
-            android:textColor="@color/white"
-            android:textSize="14sp"
+            android:textColor="@color/purple_primary"
+            android:textSize="13.5sp"
             android:textStyle="bold" />
 
         <TextView
@@ -146,33 +149,164 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:background="@drawable/bg_search_box"
+            android:background="@drawable/bg_glass_pill"
             android:gravity="center"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="8dp"
-            android:text="🌐 واجهة المتصفح (تسجيل فيديو + صور): اضغط للنسخ"
-            android:textColor="@color/purple_primary"
-            android:textSize="12sp"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="6dp"
+            android:text="🌐 استوديو المتصفح (تسجيل فيديو + صور + صوت) — اضغط للنسخ"
+            android:textColor="@color/white"
+            android:textSize="11.5sp"
             android:textStyle="bold"
             android:visibility="gone"
             tools:visibility="visible" />
     </LinearLayout>
 
-    <!-- مربع البحث في جميع التطبيقات -->
+    <!-- بطاقة تطوير الصوت وريموت التلفزيون المرتبة -->
     <LinearLayout
+        android:id="@+id/cardAudioStudio"
         android:layout_width="match_parent"
-        android:layout_height="46dp"
+        android:layout_height="wrap_content"
         android:layout_marginHorizontal="14dp"
         android:layout_marginTop="10dp"
-        android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_card_rounded"
+        android:elevation="1dp"
+        android:orientation="vertical"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="10dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="🔊 استوديو الصوت والتحكم بالتلفزيون"
+                android:textColor="@color/text_primary"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnAudioGain"
+                android:layout_width="wrap_content"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_seg_unselected"
+                android:gravity="center"
+                android:paddingHorizontal="10dp"
+                android:text="⚡ تضخيم: 100%"
+                android:textColor="@color/purple_vivid"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- أزرار اختيار مصدر الصوت -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnAudioInternal"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_marginEnd="5dp"
+                android:layout_weight="1.15"
+                android:background="@drawable/bg_seg_selected"
+                android:gravity="center"
+                android:text="🔊 صوت الهاتف"
+                android:textColor="@color/white"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnAudioMic"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_marginEnd="5dp"
+                android:layout_weight="1.05"
+                android:background="@drawable/bg_seg_unselected"
+                android:gravity="center"
+                android:text="🎙️ الميكروفون"
+                android:textColor="@color/text_primary"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnAudioMute"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_weight="0.8"
+                android:background="@drawable/bg_seg_unselected"
+                android:gravity="center"
+                android:text="🔇 كتم"
+                android:textColor="@color/text_primary"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- شريط ريموت صوت التلفزيون -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnTvVolDown"
+                android:layout_width="42dp"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_seg_unselected"
+                android:gravity="center"
+                android:text="🔉 -"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvVolumeLabel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="صوت شاشة التلفزيون: 60%"
+                android:textColor="@color/text_secondary"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnTvVolUp"
+                android:layout_width="42dp"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_seg_unselected"
+                android:gravity="center"
+                android:text="🔊 +"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- مربع البحث الأنيق -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginHorizontal="14dp"
+        android:layout_marginTop="9dp"
+        android:layout_marginBottom="6dp"
         android:background="@drawable/bg_search_box"
+        android:elevation="1dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="12dp">
+        android:paddingHorizontal="14dp">
 
         <ImageView
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="19dp"
+            android:layout_height="19dp"
             android:src="@drawable/ic_search" />
 
         <EditText
@@ -188,10 +322,10 @@
             android:maxLines="1"
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_muted"
-            android:textSize="14sp" />
+            android:textSize="13.5sp" />
     </LinearLayout>
 
-    <!-- شبكة جميع التطبيقات المثبتة على الهاتف -->
+    <!-- شبكة جميع التطبيقات المثبتة -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -211,7 +345,7 @@
             android:layout_width="42dp"
             android:layout_height="42dp"
             android:layout_gravity="center"
-            android:indeterminateTint="@color/purple_primary"
+            android:indeterminateTint="@color/purple_vivid"
             android:visibility="gone" />
     </FrameLayout>
 

@@ -1,5 +1,6 @@
 package com.shadowtv.app.service
 
+import android.Manifest
 import android.app.Activity
 import android.app.Notification
 import android.app.NotificationChannel
@@ -8,6 +9,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
@@ -22,12 +24,14 @@ import android.os.IBinder
 import android.os.Looper
 import android.view.Surface
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import com.shadowtv.app.R
 import com.shadowtv.app.dlna.CastSessionManager
 import com.shadowtv.app.dlna.DlnaController
 import com.shadowtv.app.dlna.DlnaDiscoveryManager
 import com.shadowtv.app.dlna.NetworkUtils
+import com.shadowtv.app.streaming.AudioStreamCapturer
 import com.shadowtv.app.streaming.LiveStreamServer
 import com.shadowtv.app.streaming.Mp4StreamRecorder
 import com.shadowtv.app.streaming.MpegTsMuxer
@@ -60,6 +64,7 @@ class ScreenCastService : Service() {
     private var virtualDisplay: VirtualDisplay? = null
     private var encoder: MediaCodec? = null
     private var inputSurface: Surface? = null
+    private var audioCapturer: AudioStreamCapturer? = null
     private var streamServer: LiveStreamServer? = null
     private var mp4Recorder: Mp4StreamRecorder? = null
 
@@ -86,8 +91,21 @@ class ScreenCastService : Service() {
 
             ACTION_START -> {
                 createNotificationChannel()
-                val notification = buildNotification("جاري تحضير البث المباشر للشاشة…")
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val notification = buildNotification("جاري تحضير البث المباشر للصورة والصوت…")
+                val hasAudioPerm = ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.RECORD_AUDIO
+                ) == PackageManager.PERMISSION_GRANTED
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    val fgsType = if (hasAudioPerm) {
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION or
+                            ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+                    } else {
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+                    }
+                    startForeground(NOTIFICATION_ID, notification, fgsType)
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     startForeground(
                         NOTIFICATION_ID,
                         notification,
@@ -174,18 +192,45 @@ class ScreenCastService : Service() {
                 null
             )
 
+            val tsMuxer = MpegTsMuxer(includeAudioInPmt = false)
+
+            // Start synchronized AAC Audio Capturer (Internal / Mic / Mute + Gain Boost)
+            val audioCap = AudioStreamCapturer(
+                context = applicationContext,
+                mediaProjection = projection,
+                onFormatChanged = { aFormat ->
+                    recorder.onAudioOutputFormatChanged(aFormat)
+                },
+                onEncodedAac = { rawAac, aFlags, ptsUs ->
+                    recorder.onEncodedAudioSample(rawAac, aFlags, ptsUs)
+                    val audioTs = tsMuxer.muxAudioAccessUnit(
+                        rawAacBytes = rawAac,
+                        presentationTimeUs = ptsUs,
+                        sampleRate = AudioStreamCapturer.SAMPLE_RATE,
+                        channelCount = AudioStreamCapturer.CHANNEL_COUNT
+                    )
+                    server.pushTsPacketChunk(audioTs, ptsUs, isVideoKeyFrame = false)
+                }
+            )
+            val audioStarted = audioCap.start()
+            tsMuxer.includeAudioInPmt = audioStarted
+            if (audioStarted) {
+                audioCapturer = audioCap
+            }
+
             encodingActive = true
-            startEncoderDrainLoop(codec, server, recorder)
+            startEncoderDrainLoop(codec, server, recorder, tsMuxer)
 
             val tsUrl = "http://$localIp:$HTTP_STREAM_PORT/live.ts"
             val webUrl = "http://$localIp:$HTTP_STREAM_PORT"
+            val audioTag = if (audioStarted) "بالصوت والصورة 🔊" else "صورة فقط"
 
             CastSessionManager.updateCastingState(
                 casting = true,
-                message = "جاري البث المباشر • واجهة المتصفح: $webUrl",
+                message = "البث نشط ($audioTag) • $webUrl",
                 webUrl = webUrl
             )
-            updateNotification("البث نشط • واجهة المتصفح: $webUrl")
+            updateNotification("البث نشط ($audioTag) • $webUrl")
 
             CastSessionManager.pendingPackageToLaunch?.let { pkg ->
                 CastSessionManager.pendingPackageToLaunch = null
@@ -204,7 +249,7 @@ class ScreenCastService : Service() {
                     val result = DlnaController.startLiveStreamOnTv(targetDevice, tsUrl)
                     CastSessionManager.updateCastingState(
                         casting = true,
-                        message = "${result.message} • $webUrl",
+                        message = "${result.message} ($audioTag)",
                         webUrl = webUrl
                     )
                     updateNotification(result.message)
@@ -258,9 +303,9 @@ class ScreenCastService : Service() {
     private fun startEncoderDrainLoop(
         codec: MediaCodec,
         server: LiveStreamServer,
-        recorder: Mp4StreamRecorder
+        recorder: Mp4StreamRecorder,
+        tsMuxer: MpegTsMuxer
     ) {
-        val muxer = MpegTsMuxer()
         encoderThread = thread(name = "shadowTV-avc-mux", isDaemon = true) {
             val bufferInfo = MediaCodec.BufferInfo()
             var basePtsUs = -1L
@@ -269,7 +314,7 @@ class ScreenCastService : Service() {
                 try {
                     val outIndex = codec.dequeueOutputBuffer(bufferInfo, 40_000L)
                     if (outIndex == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-                        recorder.onOutputFormatChanged(codec.outputFormat)
+                        recorder.onVideoOutputFormatChanged(codec.outputFormat)
                     } else if (outIndex >= 0) {
                         val outBuf: ByteBuffer? = codec.getOutputBuffer(outIndex)
                         if (outBuf != null && bufferInfo.size > 0) {
@@ -280,7 +325,7 @@ class ScreenCastService : Service() {
 
                             val isConfig = (bufferInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) != 0
                             if (isConfig) {
-                                muxer.codecConfigSpsPps = bytes
+                                tsMuxer.codecConfigSpsPps = bytes
                             } else {
                                 if (basePtsUs < 0L) {
                                     basePtsUs = bufferInfo.presentationTimeUs
@@ -289,12 +334,10 @@ class ScreenCastService : Service() {
                                     .coerceAtLeast(0L)
                                 val isKey = (bufferInfo.flags and MediaCodec.BUFFER_FLAG_KEY_FRAME) != 0
 
-                                // Feed browser MP4 recorder if recording is active
-                                recorder.onEncodedSample(bytes, bufferInfo.flags, relPtsUs)
+                                recorder.onEncodedVideoSample(bytes, bufferInfo.flags, relPtsUs)
 
-                                // Feed DLNA / HLS MPEG-TS live stream
-                                val tsChunk = muxer.muxAccessUnit(bytes, relPtsUs, isKey)
-                                server.pushTsPacketChunk(tsChunk, relPtsUs, isKey)
+                                val tsChunk = tsMuxer.muxVideoAccessUnit(bytes, relPtsUs, isKey)
+                                server.pushTsPacketChunk(tsChunk, relPtsUs, isVideoKeyFrame = isKey)
                             }
                         }
                         codec.releaseOutputBuffer(outIndex, false)
@@ -325,7 +368,12 @@ class ScreenCastService : Service() {
         }
         encoderThread = null
 
-        // Finalize any in-progress browser MP4 video recording cleanly
+        try {
+            audioCapturer?.stop()
+        } catch (_: Exception) {
+        }
+        audioCapturer = null
+
         try {
             mp4Recorder?.stopRecording()
         } catch (_: Exception) {
@@ -391,7 +439,7 @@ class ScreenCastService : Service() {
                 "بث الشاشة shadowTV",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "إشعار خدمة بث شاشة الهاتف إلى التلفزيون"
+                description = "إشعار خدمة بث شاشة وصوت الهاتف إلى التلفزيون"
             }
             nm.createNotificationChannel(channel)
         }
@@ -418,7 +466,7 @@ class ScreenCastService : Service() {
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_tv_cast)
-            .setContentTitle("shadowTV — بث شاشة الهاتف")
+            .setContentTitle("shadowTV — بث الشاشة والصوت")
             .setContentText(statusText)
             .setContentIntent(openPending)
             .setOngoing(true)

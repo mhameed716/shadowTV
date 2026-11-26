@@ -58,8 +58,20 @@ class AppGridAdapter(
         fun bind(app: InstalledApp) {
             binding.ivAppIcon.setImageDrawable(app.icon)
             binding.tvAppName.text = app.name
-            binding.root.setOnClickListener {
-                onAppClicked(app)
+            binding.root.setOnClickListener { view ->
+                view.animate()
+                    .scaleX(0.92f)
+                    .scaleY(0.92f)
+                    .setDuration(90)
+                    .withEndAction {
+                        view.animate()
+                            .scaleX(1f)
+                            .scaleY(1f)
+                            .setDuration(110)
+                            .withEndAction { onAppClicked(app) }
+                            .start()
+                    }
+                    .start()
             }
         }
     }

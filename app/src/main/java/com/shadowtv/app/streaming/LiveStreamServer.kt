@@ -1,6 +1,10 @@
 package com.shadowtv.app.streaming
 
 import android.content.Context
+import com.shadowtv.app.dlna.AudioSourceMode
+import com.shadowtv.app.dlna.CastSessionManager
+import com.shadowtv.app.dlna.DlnaController
+import kotlinx.coroutines.runBlocking
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
 import java.io.FileInputStream
@@ -8,19 +12,12 @@ import java.io.OutputStream
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.URLDecoder
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
-/**
- * Embedded HTTP Live Stream & Browser Studio Server for shadowTV.
- * - `/live.ts` : Continuous MPEG-TS H.264 stream with DLNA headers for TUBIO / DLNA TVs
- * - `/live.m3u8` + `/seg_<n>.ts` : Rolling HLS segments for Web / Smart TV browsers
- * - `/` : Full-featured Arabic Browser Interface with Video Recording + Photo Capture + Media Studio
- * - `/api/record/start`, `/api/record/stop`, `/api/record/download`, `/api/status` : Hardware MP4 video recording
- * - `/api/photo/save` : Saves captured browser screenshots to the phone's Pictures/shadowTV gallery
- */
 class LiveStreamServer(
     val port: Int = 8765,
     private val appContext: Context? = null,
@@ -89,10 +86,10 @@ class LiveStreamServer(
         }
     }
 
-    fun pushTsPacketChunk(tsBytes: ByteArray, presentationTimeUs: Long, isKeyFrame: Boolean) {
+    fun pushTsPacketChunk(tsBytes: ByteArray, presentationTimeUs: Long, isVideoKeyFrame: Boolean) {
         if (!running || tsBytes.isEmpty()) return
 
-        if (isKeyFrame) {
+        if (isVideoKeyFrame) {
             latestKeyframeBootstrap = tsBytes
             synchronized(segmentLock) {
                 if (currentSegmentBuffer.size() > 0 && currentSegmentStartUs >= 0L) {
@@ -115,14 +112,14 @@ class LiveStreamServer(
         }
 
         synchronized(segmentLock) {
-            if (currentSegmentStartUs < 0L) {
+            if (currentSegmentStartUs < 0L && presentationTimeUs >= 0L) {
                 currentSegmentStartUs = presentationTimeUs
             }
             currentSegmentBuffer.write(tsBytes)
         }
 
         for (queue in liveClients) {
-            if (queue.size > 90) {
+            if (queue.size > 140) {
                 queue.clear()
             }
             queue.offer(tsBytes)
@@ -181,7 +178,37 @@ class LiveStreamServer(
                         rawPath == "/api/status" -> {
                             val rec = mp4Recorder?.isRecording() == true
                             val sec = mp4Recorder?.getRecordingElapsedSeconds() ?: 0L
-                            sendJsonResponse(out, 200, """{"ok":true,"recording":$rec,"elapsedSec":$sec}""")
+                            val mode = CastSessionManager.audioSourceMode.value.id
+                            val gain = CastSessionManager.audioGainPercent.value
+                            val tvVol = CastSessionManager.tvVolume.value
+                            sendJsonResponse(
+                                out,
+                                200,
+                                """{"ok":true,"recording":$rec,"elapsedSec":$sec,"audioMode":"$mode","audioGain":$gain,"tvVolume":$tvVol}"""
+                            )
+                        }
+
+                        rawPath == "/api/audio/config" && method == "POST" -> {
+                            val params = parseQueryParams(query)
+                            params["mode"]?.let { m ->
+                                CastSessionManager.setAudioSourceMode(AudioSourceMode.fromId(m))
+                            }
+                            params["gain"]?.toIntOrNull()?.let { g ->
+                                CastSessionManager.setAudioGainPercent(g)
+                            }
+                            params["tvVol"]?.toIntOrNull()?.let { v ->
+                                val dev = CastSessionManager.connectedDevice.value
+                                runBlocking { DlnaController.setTvVolume(dev, v) }
+                                CastSessionManager.updateTvVolumeState(v)
+                            }
+                            val mode = CastSessionManager.audioSourceMode.value.id
+                            val gain = CastSessionManager.audioGainPercent.value
+                            val tvVol = CastSessionManager.tvVolume.value
+                            sendJsonResponse(
+                                out,
+                                200,
+                                """{"ok":true,"audioMode":"$mode","audioGain":$gain,"tvVolume":$tvVol}"""
+                            )
                         }
 
                         rawPath == "/api/record/start" && method == "POST" -> {
@@ -236,9 +263,23 @@ class LiveStreamServer(
         }
     }
 
+    private fun parseQueryParams(query: String): Map<String, String> {
+        if (query.isBlank()) return emptyMap()
+        val map = mutableMapOf<String, String>()
+        for (pair in query.split('&')) {
+            val idx = pair.indexOf('=')
+            if (idx > 0) {
+                val k = URLDecoder.decode(pair.substring(0, idx), "UTF-8")
+                val v = URLDecoder.decode(pair.substring(idx + 1), "UTF-8")
+                map[k] = v
+            }
+        }
+        return map
+    }
+
     private fun readHttpHeaders(input: BufferedInputStream): List<String> {
         val headerBuf = ByteArrayOutputStream(1024)
-        var state = 0 // 0, 1=\r, 2=\r\n, 3=\r\n\r
+        var state = 0
         while (headerBuf.size() < 16_384) {
             val b = input.read()
             if (b == -1) break
@@ -334,7 +375,7 @@ class LiveStreamServer(
         if (headOnly) return
 
         sock.soTimeout = 0
-        val queue = LinkedBlockingQueue<ByteArray>(120)
+        val queue = LinkedBlockingQueue<ByteArray>(160)
         latestKeyframeBootstrap?.let { queue.offer(it) }
         liveClients.add(queue)
 
@@ -406,48 +447,47 @@ class LiveStreamServer(
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>shadowTV — واجهة المتصفح للبث والتسجيل والتقاط الصور</title>
+<title>shadowTV — استوديو المتصفح للصوت والصورة والتسجيل</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
-  body{background:#090910;color:#fff;height:100vh;width:100vw;display:flex;flex-direction:column;overflow:hidden;position:relative}
-  .stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;background:#000;overflow:hidden}
+  body{background:radial-gradient(circle at top,#1d1642 0%,#080810 65%);color:#fff;height:100vh;width:100vw;display:flex;flex-direction:column;overflow:hidden;position:relative}
+  .stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
   video#v{width:100%;height:100%;object-fit:contain;background:#000}
 
-  /* الشريط العلوي */
-  .top-hud{position:fixed;top:14px;right:14px;left:14px;display:flex;justify-content:space-between;align-items:center;z-index:20;pointer-events:none}
-  .badge{background:rgba(20,18,36,.82);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);padding:8px 15px;border-radius:999px;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:8px;pointer-events:auto}
-  .dot-live{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e}
-  .rec-pill{background:rgba(229,57,53,.92);color:#fff;padding:8px 16px;border-radius:999px;font-size:13.5px;font-weight:800;display:none;align-items:center;gap:8px;box-shadow:0 4px 18px rgba(229,57,53,.45)}
+  .top-hud{position:fixed;top:16px;right:16px;left:16px;display:flex;justify-content:space-between;align-items:center;z-index:20;pointer-events:none}
+  .badge{background:rgba(24,20,48,.82);border:1px solid rgba(167,139,250,.28);backdrop-filter:blur(12px);padding:8px 16px;border-radius:999px;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:9px;pointer-events:auto;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  .dot-live{width:9px;height:9px;border-radius:50%;background:#10b981;box-shadow:0 0 10px #10b981}
+  .rec-pill{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;padding:8px 16px;border-radius:999px;font-size:13.5px;font-weight:800;display:none;align-items:center;gap:8px;box-shadow:0 6px 20px rgba(239,68,68,.5)}
   .rec-pill.active{display:inline-flex}
   .rec-blink{width:10px;height:10px;border-radius:50%;background:#fff;animation:blink 1s infinite}
   @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
 
-  /* شريط أدوات التحكم السفلي (التسجيل + التقاط الصور + الاستوديو) */
-  .controls-bar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(22,20,38,.88);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(14px);padding:10px 14px;border-radius:22px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;z-index:25;box-shadow:0 12px 34px rgba(0,0,0,.5);max-width:95vw}
-  .ctrl-btn{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:#fff;padding:10px 16px;border-radius:14px;font-size:13.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:.18s}
-  .ctrl-btn:hover{background:rgba(255,255,255,.18);transform:translateY(-1px)}
-  .ctrl-btn.photo{background:#5C4DB1;border-color:#7868D6}
-  .ctrl-btn.photo:hover{background:#4B3CA0}
-  .ctrl-btn.record{background:rgba(229,57,53,.22);border-color:#E53935;color:#FF8A80}
-  .ctrl-btn.record.recording{background:#E53935;color:#fff;animation:pulseRec 1.4s infinite}
-  @keyframes pulseRec{0%,100%{box-shadow:0 0 0 0 rgba(229,57,53,.55)}50%{box-shadow:0 0 0 8px rgba(229,57,53,0)}}
+  .controls-bar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(20,17,40,.9);border:1px solid rgba(167,139,250,.25);backdrop-filter:blur(16px);padding:11px 16px;border-radius:24px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;z-index:25;box-shadow:0 16px 40px rgba(0,0,0,.55);max-width:96vw}
+  .ctrl-btn{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;padding:10px 16px;border-radius:15px;font-size:13.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:.2s}
+  .ctrl-btn:hover{background:rgba(255,255,255,.16);transform:translateY(-2px)}
+  .ctrl-btn.primary{background:linear-gradient(135deg,#6366f1,#7c3aed);border-color:#8b5cf6;box-shadow:0 6px 18px rgba(124,58,237,.38)}
+  .ctrl-btn.audio-on{background:linear-gradient(135deg,#059669,#10b981);border-color:#34d399}
+  .ctrl-btn.record{background:rgba(239,68,68,.2);border-color:#ef4444;color:#fca5a5}
+  .ctrl-btn.record.recording{background:#ef4444;color:#fff;animation:pulseRec 1.4s infinite}
+  @keyframes pulseRec{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}50%{box-shadow:0 0 0 9px rgba(239,68,68,0)}}
 
-  /* فلاش التقاط الصورة */
   #flashOverlay{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40;transition:opacity .25s ease-out}
+  #toastBox{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:rgba(28,24,56,.96);border:1px solid #8b5cf6;color:#fff;padding:10px 20px;border-radius:14px;font-size:13px;font-weight:700;z-index:45;display:none;box-shadow:0 12px 30px rgba(0,0,0,.45);text-align:center}
 
-  /* إشعار منبثق سريع */
-  #toastBox{position:fixed;top:68px;left:50%;transform:translateX(-50%);background:rgba(28,25,48,.95);border:1px solid #7868D6;color:#fff;padding:10px 18px;border-radius:14px;font-size:13px;font-weight:700;z-index:45;display:none;box-shadow:0 10px 25px rgba(0,0,0,.4);text-align:center}
-
-  /* نافذة استوديو الصور والفيديوهات الملتقطة */
-  #galleryDrawer{position:fixed;inset:0;background:rgba(8,8,16,.78);backdrop-filter:blur(6px);z-index:50;display:none;align-items:center;justify-content:center;padding:18px}
-  #galleryDrawer.open{display:flex}
-  .gallery-card{background:#161624;border:1px solid rgba(255,255,255,.14);border-radius:22px;width:100%;max-width:760px;max-height:86vh;display:flex;flex-direction:column;overflow:hidden}
-  .gallery-head{padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;align-items:center}
-  .gallery-body{padding:16px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
-  .media-item{background:#202033;border:1px solid rgba(255,255,255,.1);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .modal-wrap{position:fixed;inset:0;background:rgba(6,6,14,.78);backdrop-filter:blur(8px);z-index:50;display:none;align-items:center;justify-content:center;padding:18px}
+  .modal-wrap.open{display:flex}
+  .modal-card{background:#151329;border:1px solid rgba(167,139,250,.24);border-radius:24px;width:100%;max-width:740px;max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  .modal-head{padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.09);display:flex;justify-content:space-between;align-items:center}
+  .modal-body{padding:18px;overflow-y:auto}
+  .gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+  .media-item{background:#1f1c38;border:1px solid rgba(255,255,255,.1);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
   .media-item img,.media-item video{width:100%;height:135px;object-fit:cover;background:#000}
   .media-meta{padding:10px;display:flex;flex-direction:column;gap:8px;font-size:12px}
-  .dl-link{display:block;text-align:center;background:#5C4DB1;color:#fff;text-decoration:none;padding:7px 10px;border-radius:9px;font-weight:700}
+  .dl-link{display:block;text-align:center;background:linear-gradient(135deg,#6366f1,#7c3aed);color:#fff;text-decoration:none;padding:8px 10px;border-radius:10px;font-weight:700}
+
+  .seg-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .seg-pill{flex:1;min-width:110px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#fff;padding:11px;border-radius:14px;font-weight:700;cursor:pointer;text-align:center}
+  .seg-pill.active{background:linear-gradient(135deg,#6366f1,#7c3aed);border-color:#a78bfa}
 </style>
 </head>
 <body>
@@ -457,11 +497,11 @@ class LiveStreamServer(
   <div class="top-hud">
     <div class="badge">
       <span class="dot-live"></span>
-      <span>shadowTV • بث شاشة الهاتف المباشر</span>
+      <span>shadowTV • بث الشاشة والصوت المباشر</span>
     </div>
     <div id="recIndicator" class="rec-pill">
       <span class="rec-blink"></span>
-      <span>جاري تسجيل الفيديو</span>
+      <span>تسجيل فيديو + صوت</span>
       <span id="recTimer">00:00</span>
     </div>
   </div>
@@ -471,7 +511,13 @@ class LiveStreamServer(
   </div>
 
   <div class="controls-bar">
-    <button class="ctrl-btn photo" onclick="captureScreenshot()">
+    <button id="btnUnmute" class="ctrl-btn" onclick="toggleBrowserSound()">
+      🔇 تفعيل الصوت
+    </button>
+    <button class="ctrl-btn" onclick="toggleAudioStudio(true)">
+      🎛️ استوديو الصوت
+    </button>
+    <button class="ctrl-btn primary" onclick="captureScreenshot()">
       📸 التقاط صورة
     </button>
     <button id="btnRecord" class="ctrl-btn record" onclick="toggleRecording()">
@@ -485,16 +531,51 @@ class LiveStreamServer(
     </button>
   </div>
 
-  <div id="galleryDrawer">
-    <div class="gallery-card">
-      <div class="gallery-head">
-        <h3>🖼️ الصور والفيديوهات الملتقطة</h3>
+  <!-- نافذة استوديو الصوت والتحكم بالتلفزيون -->
+  <div id="audioModal" class="modal-wrap">
+    <div class="modal-card" style="max-width:500px">
+      <div class="modal-head">
+        <h3>🎛️ استوديو الصوت والتحكم بالتلفزيون</h3>
+        <button class="ctrl-btn" style="padding:6px 14px" onclick="toggleAudioStudio(false)">إغلاق ✕</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:18px">
+        <div>
+          <div style="font-size:13.5px;font-weight:700;color:#c4b5fd">1. مصدر الصوت الملتقط من الهاتف:</div>
+          <div class="seg-row">
+            <button id="mode_internal" class="seg-pill active" onclick="setRemoteAudioMode('internal')">🔊 صوت الهاتف</button>
+            <button id="mode_mic" class="seg-pill" onclick="setRemoteAudioMode('mic')">🎙️ الميكروفون</button>
+            <button id="mode_mute" class="seg-pill" onclick="setRemoteAudioMode('mute')">🔇 كتم</button>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:13.5px;font-weight:700;color:#c4b5fd">2. تضخيم وتقوية صوت البث (Audio Boost):</div>
+          <div class="seg-row">
+            <button id="gain_100" class="seg-pill active" onclick="setRemoteGain(100)">100% طبيعي</button>
+            <button id="gain_150" class="seg-pill" onclick="setRemoteGain(150)">150% عالي</button>
+            <button id="gain_200" class="seg-pill" onclick="setRemoteGain(200)">200% مضاعف 🔥</button>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:13.5px;font-weight:700;color:#c4b5fd;margin-bottom:8px">3. مستوى صوت شاشة التلفزيون (DLNA): <span id="tvVolVal">60%</span></div>
+          <input type="range" min="0" max="100" value="60" style="width:100%;accent-color:#7c3aed" onchange="setRemoteTvVol(this.value)" oninput="document.getElementById('tvVolVal').textContent=this.value+'%'"/>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة استوديو الصور والفيديوهات -->
+  <div id="galleryDrawer" class="modal-wrap">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>🖼️ الصور والفيديوهات المسجلة</h3>
         <button class="ctrl-btn" style="padding:6px 14px" onclick="toggleGallery(false)">إغلاق ✕</button>
       </div>
-      <div id="galleryList" class="gallery-body">
-        <p id="emptyGalleryMsg" style="color:#9a9ab0;grid-column:1/-1;text-align:center;padding:30px 0">
-          لم يتم التقاط صور أو فيديوهات بعد. استخدم أزرار «التقاط صورة» أو «تسجيل فيديو» بالأسفل.
-        </p>
+      <div class="modal-body">
+        <div id="galleryList" class="gallery-grid">
+          <p id="emptyGalleryMsg" style="color:#9a9ab0;grid-column:1/-1;text-align:center;padding:30px 0">
+            لم يتم التقاط صور أو فيديوهات بعد.
+          </p>
+        </div>
       </div>
     </div>
   </div>
@@ -507,11 +588,10 @@ class LiveStreamServer(
     let isRecording = false;
     let recSeconds = 0;
     let recInterval = null;
-    let localMediaRecorder = null;
-    let localChunks = [];
+    let audioCtx = null;
+    let gainNode = null;
     const capturedItems = [];
 
-    // تشغيل البث المباشر HLS
     function initLiveStream() {
       if (window.Hls && Hls.isSupported()) {
         const hls = new Hls({ lowLatencyMode: true, liveSyncDurationCount: 1 });
@@ -525,12 +605,61 @@ class LiveStreamServer(
     }
     initLiveStream();
 
+    function toggleBrowserSound() {
+      const btn = document.getElementById('btnUnmute');
+      if (v.muted) {
+        v.muted = false;
+        v.volume = 1.0;
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new Ctx();
+            const src = audioCtx.createMediaElementSource(v);
+            gainNode = audioCtx.createGain();
+            gainNode.gain.value = 1.2;
+            src.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+          } catch (_) {}
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        btn.classList.add('audio-on');
+        btn.textContent = '🔊 الصوت مفعل';
+        showToast('🔊 تم تفعيل صوت البث المباشر في المتصفح!');
+      } else {
+        v.muted = true;
+        btn.classList.remove('audio-on');
+        btn.textContent = '🔇 تفعيل الصوت';
+      }
+    }
+
+    async function setRemoteAudioMode(mode) {
+      ['internal', 'mic', 'mute'].forEach(m => {
+        document.getElementById('mode_' + m).classList.toggle('active', m === mode);
+      });
+      await fetch('/api/audio/config?mode=' + mode, { method: 'POST' }).catch(() => {});
+      showToast('✅ تم تغيير مصدر الصوت بنجاح');
+    }
+
+    async function setRemoteGain(g) {
+      [100, 150, 200].forEach(val => {
+        document.getElementById('gain_' + val).classList.toggle('active', val === g);
+      });
+      if (gainNode) gainNode.gain.value = g / 100.0;
+      await fetch('/api/audio/config?gain=' + g, { method: 'POST' }).catch(() => {});
+      showToast('🔊 تم ضبط تضخيم الصوت على ' + g + '%');
+    }
+
+    async function setRemoteTvVol(val) {
+      await fetch('/api/audio/config?tvVol=' + val, { method: 'POST' }).catch(() => {});
+      showToast('📺 تم ضبط صوت شاشة التلفزيون على ' + val + '%');
+    }
+
     function showToast(msg) {
       const box = document.getElementById('toastBox');
       box.textContent = msg;
       box.style.display = 'block';
       clearTimeout(window.__toastT);
-      window.__toastT = setTimeout(() => { box.style.display = 'none'; }, 3500);
+      window.__toastT = setTimeout(() => { box.style.display = 'none'; }, 3400);
     }
 
     function formatTime(sec) {
@@ -539,16 +668,13 @@ class LiveStreamServer(
       return m + ':' + s;
     }
 
-    // 1. خاصية التقاط الصور من البث المباشر
     async function captureScreenshot() {
       const width = v.videoWidth || 720;
       const height = v.videoHeight || 1280;
       if (!v.videoWidth) {
-        showToast('انتظر لحظة حتى يظهر إطار البث المباشر ثم التقط الصورة');
+        showToast('انتظر لحظة حتى يظهر البث المباشر ثم التقط الصورة');
         return;
       }
-
-      // تأثير الفلاش
       const flash = document.getElementById('flashOverlay');
       flash.style.opacity = '0.85';
       setTimeout(() => { flash.style.opacity = '0'; }, 140);
@@ -556,133 +682,58 @@ class LiveStreamServer(
       const canvas = document.getElementById('snapCanvas');
       canvas.width = width;
       canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(v, 0, 0, width, height);
+      canvas.getContext('2d').drawImage(v, 0, 0, width, height);
 
       const dataUrl = canvas.toDataURL('image/png');
       const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
       const fileName = 'shadowTV_IMG_' + stamp + '.png';
 
-      // تنزيل فوري على جهاز المتصفح
       triggerDownload(dataUrl, fileName);
-
-      // إضافة إلى الاستوديو داخل المتصفح
       addMediaItem({ type: 'photo', url: dataUrl, name: fileName, label: '📸 صورة ملتقطة' });
-
-      // حفظ نسخة تلقائية في معرض الهاتف أيضاً
-      try {
-        const res = await fetch('/api/photo/save', { method: 'POST', body: dataUrl });
-        const json = await res.json();
-        if (json.ok) {
-          showToast('✅ تم التقاط الصورة وتنزيلها وحفظها في معرض الهاتف!');
-          return;
-        }
-      } catch (_) {}
-      showToast('✅ تم التقاط الصورة وتنزيلها بنجاح!');
+      fetch('/api/photo/save', { method: 'POST', body: dataUrl }).catch(() => {});
+      showToast('✅ تم التقاط الصورة وحفظها في المتصفح والهاتف!');
     }
 
-    // 2. خاصية تسجيل الفيديو من واجهة المتصفح
     async function toggleRecording() {
       if (!isRecording) {
-        await startVideoRecording();
+        isRecording = true;
+        recSeconds = 0;
+        document.getElementById('recTimer').textContent = '00:00';
+        document.getElementById('recIndicator').classList.add('active');
+        const btn = document.getElementById('btnRecord');
+        btn.classList.add('recording');
+        btn.innerHTML = '⏹️ إيقاف وحفظ الفيديو';
+        recInterval = setInterval(() => {
+          recSeconds++;
+          document.getElementById('recTimer').textContent = formatTime(recSeconds);
+        }, 1000);
+        await fetch('/api/record/start', { method: 'POST' }).catch(() => {});
+        showToast('🔴 بدأ تسجيل الفيديو مع الصوت بصيغة MP4…');
       } else {
-        await stopVideoRecording();
-      }
-    }
+        isRecording = false;
+        clearInterval(recInterval);
+        document.getElementById('recIndicator').classList.remove('active');
+        const btn = document.getElementById('btnRecord');
+        btn.classList.remove('recording');
+        btn.innerHTML = '🔴 تسجيل فيديو';
 
-    async function startVideoRecording() {
-      isRecording = true;
-      recSeconds = 0;
-      document.getElementById('recTimer').textContent = '00:00';
-      document.getElementById('recIndicator').classList.add('active');
-      const btn = document.getElementById('btnRecord');
-      btn.classList.add('recording');
-      btn.innerHTML = '⏹️ إيقاف وحفظ الفيديو';
-
-      recInterval = setInterval(() => {
-        recSeconds++;
-        document.getElementById('recTimer').textContent = formatTime(recSeconds);
-      }, 1000);
-
-      // بدء التسجيل العتادي بصيغة MP4 على الهاتف
-      let serverStarted = false;
-      try {
-        const r = await fetch('/api/record/start', { method: 'POST' });
-        const j = await r.json();
-        serverStarted = !!j.ok;
-      } catch (_) {}
-
-      // تشغيل MediaRecorder المحلي في المتصفح كنسخة احتياطية إضافية
-      localChunks = [];
-      try {
-        const stream = v.captureStream ? v.captureStream() : (v.mozCaptureStream ? v.mozCaptureStream() : null);
-        if (stream && window.MediaRecorder) {
-          localMediaRecorder = new MediaRecorder(stream);
-          localMediaRecorder.ondataavailable = (e) => {
-            if (e.data && e.data.size > 0) localChunks.push(e.data);
-          };
-          localMediaRecorder.start(500);
-        }
-      } catch (_) {
-        localMediaRecorder = null;
-      }
-
-      showToast('🔴 بدأ تسجيل الفيديو المباشر… اضغط «إيقاف وحفظ الفيديو» عند الانتهاء');
-    }
-
-    async function stopVideoRecording() {
-      isRecording = false;
-      clearInterval(recInterval);
-      document.getElementById('recIndicator').classList.remove('active');
-      const btn = document.getElementById('btnRecord');
-      btn.classList.remove('recording');
-      btn.innerHTML = '🔴 تسجيل فيديو';
-
-      let localBlobUrl = null;
-      if (localMediaRecorder && localMediaRecorder.state !== 'inactive') {
-        await new Promise((resolve) => {
-          localMediaRecorder.onstop = resolve;
-          try { localMediaRecorder.stop(); } catch (_) { resolve(); }
-        });
-        if (localChunks.length > 0) {
-          const blob = new Blob(localChunks, { type: 'video/webm' });
-          localBlobUrl = URL.createObjectURL(blob);
-        }
-      }
-      localMediaRecorder = null;
-
-      // إيقاف التسجيل العتادي MP4 واستلام رابط التحميل المباشر
-      try {
-        const r = await fetch('/api/record/stop', { method: 'POST' });
-        const j = await r.json();
-        if (j && j.ok && j.downloadUrl) {
-          const previewUrl = j.downloadUrl + '&inline=1';
-          addMediaItem({
-            type: 'video',
-            url: previewUrl,
-            downloadUrl: j.downloadUrl,
-            name: j.fileName || 'shadowTV_video.mp4',
-            label: '🎬 فيديو مسجل (' + (j.durationSec || recSeconds) + ' ثانية • MP4)'
-          });
-          triggerDownload(j.downloadUrl, j.fileName || 'shadowTV_video.mp4');
-          showToast('✅ تم حفظ الفيديو بصيغة MP4 في المتصفح وفي معرض الهاتف!');
-          return;
-        }
-      } catch (_) {}
-
-      if (localBlobUrl) {
-        const fallbackName = 'shadowTV_VID_' + Date.now() + '.webm';
-        addMediaItem({
-          type: 'video',
-          url: localBlobUrl,
-          downloadUrl: localBlobUrl,
-          name: fallbackName,
-          label: '🎬 فيديو مسجل (' + recSeconds + ' ثانية)'
-        });
-        triggerDownload(localBlobUrl, fallbackName);
-        showToast('✅ تم حفظ وتنزيل الفيديو المسجل بنجاح!');
-      } else {
-        showToast('⚠️ يرجى التسجيل لمدة ثانيتين على الأقل أثناء عمل البث');
+        try {
+          const r = await fetch('/api/record/stop', { method: 'POST' });
+          const j = await r.json();
+          if (j && j.ok && j.downloadUrl) {
+            addMediaItem({
+              type: 'video',
+              url: j.downloadUrl + '&inline=1',
+              downloadUrl: j.downloadUrl,
+              name: j.fileName || 'shadowTV_video.mp4',
+              label: '🎬 فيديو + صوت (' + (j.durationSec || recSeconds) + ' ث • MP4)'
+            });
+            triggerDownload(j.downloadUrl, j.fileName || 'shadowTV_video.mp4');
+            showToast('✅ تم حفظ الفيديو بالصوت والصورة MP4!');
+            return;
+          }
+        } catch (_) {}
+        showToast('⚠️ يرجى التسجيل لثانيتين على الأقل أثناء البث');
       }
     }
 
@@ -692,25 +743,14 @@ class LiveStreamServer(
       const list = document.getElementById('galleryList');
       const emptyMsg = document.getElementById('emptyGalleryMsg');
       if (emptyMsg) emptyMsg.style.display = 'none';
-
       const card = document.createElement('div');
       card.className = 'media-item';
       const dlHref = item.downloadUrl || item.url;
-      if (item.type === 'photo') {
-        card.innerHTML =
-          '<img src="' + item.url + '" alt="screenshot"/>' +
-          '<div class="media-meta">' +
-            '<span>' + item.label + '</span>' +
-            '<a class="dl-link" href="' + dlHref + '" download="' + item.name + '">⬇️ تحميل الصورة</a>' +
-          '</div>';
-      } else {
-        card.innerHTML =
-          '<video src="' + item.url + '" controls playsinline></video>' +
-          '<div class="media-meta">' +
-            '<span>' + item.label + '</span>' +
-            '<a class="dl-link" href="' + dlHref + '" download="' + item.name + '">⬇️ تحميل الفيديو</a>' +
-          '</div>';
-      }
+      card.innerHTML = (item.type === 'photo'
+        ? '<img src="' + item.url + '" alt="screenshot"/>'
+        : '<video src="' + item.url + '" controls playsinline></video>') +
+        '<div class="media-meta"><span>' + item.label + '</span>' +
+        '<a class="dl-link" href="' + dlHref + '" download="' + item.name + '">⬇️ تحميل الملف</a></div>';
       list.prepend(card);
     }
 
@@ -723,16 +763,15 @@ class LiveStreamServer(
       a.remove();
     }
 
+    function toggleAudioStudio(open) {
+      document.getElementById('audioModal').classList.toggle('open', open);
+    }
     function toggleGallery(open) {
       document.getElementById('galleryDrawer').classList.toggle('open', open);
     }
-
     function toggleFullscreen() {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      } else {
-        document.exitFullscreen().catch(() => {});
-      }
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
     }
   </script>
 </body>

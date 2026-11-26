@@ -5,6 +5,18 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+enum class AudioSourceMode(val id: String, val labelAr: String) {
+    INTERNAL("internal", "صوت الهاتف الداخلي"),
+    MIC("mic", "الميكروفون"),
+    MUTE("mute", "كتم الصوت");
+
+    companion object {
+        fun fromId(id: String?): AudioSourceMode {
+            return entries.firstOrNull { it.id.equals(id, ignoreCase = true) } ?: INTERNAL
+        }
+    }
+}
+
 object CastSessionManager {
     private val _discoveredDevices = MutableStateFlow<List<TvDevice>>(emptyList())
     val discoveredDevices: StateFlow<List<TvDevice>> = _discoveredDevices.asStateFlow()
@@ -15,14 +27,40 @@ object CastSessionManager {
     private val _isCasting = MutableStateFlow(false)
     val isCasting: StateFlow<Boolean> = _isCasting.asStateFlow()
 
-    private val _castStatusMessage = MutableStateFlow("جاهز لعرض شاشة الهاتف كاملة")
+    private val _castStatusMessage = MutableStateFlow("جاهز لعرض شاشة وصوت الهاتف")
     val castStatusMessage: StateFlow<String> = _castStatusMessage.asStateFlow()
 
     private val _streamWebUrl = MutableStateFlow<String?>(null)
     val streamWebUrl: StateFlow<String?> = _streamWebUrl.asStateFlow()
 
+    // إعدادات الصوت الحية
+    private val _audioSourceMode = MutableStateFlow(AudioSourceMode.INTERNAL)
+    val audioSourceMode: StateFlow<AudioSourceMode> = _audioSourceMode.asStateFlow()
+
+    private val _audioGainPercent = MutableStateFlow(100)
+    val audioGainPercent: StateFlow<Int> = _audioGainPercent.asStateFlow()
+
+    private val _tvVolume = MutableStateFlow(60)
+    val tvVolume: StateFlow<Int> = _tvVolume.asStateFlow()
+
+    private val _tvMuted = MutableStateFlow(false)
+    val tvMuted: StateFlow<Boolean> = _tvMuted.asStateFlow()
+
     @Volatile
     var pendingPackageToLaunch: String? = null
+
+    fun setAudioSourceMode(mode: AudioSourceMode) {
+        _audioSourceMode.value = mode
+    }
+
+    fun setAudioGainPercent(percent: Int) {
+        _audioGainPercent.value = percent.coerceIn(50, 250)
+    }
+
+    fun updateTvVolumeState(volume: Int, muted: Boolean = _tvMuted.value) {
+        _tvVolume.value = volume.coerceIn(0, 100)
+        _tvMuted.value = muted
+    }
 
     fun addOrUpdateDevice(device: TvDevice) {
         val current = _discoveredDevices.value.toMutableList()
@@ -31,9 +69,10 @@ object CastSessionManager {
         }
         if (existingIdx >= 0) {
             val existing = current[existingIdx]
-            // Prefer discovered AVTransport URL over manual placeholder
             val merged = if (device.avTransportControlUrl != null || existing.avTransportControlUrl == null) {
-                device
+                device.copy(
+                    renderingControlUrl = device.renderingControlUrl ?: existing.renderingControlUrl
+                )
             } else {
                 existing
             }

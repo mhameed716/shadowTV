@@ -5,32 +5,41 @@
     android:layout_height="wrap_content"
     android:layout_margin="5dp"
     android:background="@drawable/bg_card_rounded"
+    android:elevation="1dp"
     android:foreground="?attr/selectableItemBackground"
     android:gravity="center_horizontal"
     android:layoutDirection="rtl"
     android:orientation="vertical"
-    android:paddingHorizontal="8dp"
-    android:paddingVertical="12dp">
+    android:paddingHorizontal="7dp"
+    android:paddingVertical="11dp">
 
-    <ImageView
-        android:id="@+id/ivAppIcon"
-        android:layout_width="52dp"
-        android:layout_height="52dp"
-        android:contentDescription="@null"
-        android:scaleType="fitCenter"
-        tools:src="@mipmap/ic_launcher" />
+    <FrameLayout
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:background="@drawable/bg_app_icon_frame"
+        android:padding="5dp">
+
+        <ImageView
+            android:id="@+id/ivAppIcon"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:scaleType="fitCenter"
+            tools:src="@mipmap/ic_launcher" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/tvAppName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="7dp"
         android:ellipsize="end"
         android:gravity="center"
         android:maxLines="2"
         android:minLines="2"
         android:textColor="@color/text_primary"
-        android:textSize="12sp"
+        android:textSize="11.5sp"
+        android:textStyle="bold"
         tools:text="يوتيوب" />
 
 </LinearLayout>

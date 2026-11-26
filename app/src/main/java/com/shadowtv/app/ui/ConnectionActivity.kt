@@ -1,6 +1,9 @@
 package com.shadowtv.app.ui
 
 import android.Manifest
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
+import android.animation.ValueAnimator
 import android.app.Dialog
 import android.content.Context
 import android.content.Intent
@@ -13,6 +16,7 @@ import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
+import android.view.animation.LinearInterpolator
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -37,6 +41,8 @@ class ConnectionActivity : AppCompatActivity() {
     private lateinit var discoveryManager: DlnaDiscoveryManager
     private lateinit var deviceAdapter: DeviceAdapter
     private var scanJob: Job? = null
+    private var pulseAnimator: ObjectAnimator? = null
+    private var refreshSpinAnimator: ObjectAnimator? = null
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -52,6 +58,7 @@ class ConnectionActivity : AppCompatActivity() {
         discoveryManager = DlnaDiscoveryManager(this)
         setupDeviceRecycler()
         setupClickListeners()
+        startHeroPulseAnimation()
         observeSessionState()
         restoreLastSavedDevice()
         requestHelpfulRuntimePermissions()
@@ -61,6 +68,26 @@ class ConnectionActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         refreshWifiBanner()
+    }
+
+    override fun onDestroy() {
+        pulseAnimator?.cancel()
+        refreshSpinAnimator?.cancel()
+        super.onDestroy()
+    }
+
+    private fun startHeroPulseAnimation() {
+        pulseAnimator = ObjectAnimator.ofPropertyValuesHolder(
+            binding.viewPulseRing,
+            PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.24f),
+            PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.24f),
+            PropertyValuesHolder.ofFloat(View.ALPHA, 0.85f, 0.15f)
+        ).apply {
+            duration = 1500
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+            start()
+        }
     }
 
     private fun setupDeviceRecycler() {
@@ -94,13 +121,13 @@ class ConnectionActivity : AppCompatActivity() {
 
         binding.btnHelp.setOnClickListener {
             AlertDialog.Builder(this)
-                .setTitle("كيفية توصيل الهاتف بالشاشة")
+                .setTitle("دليل shadowTV السريع")
                 .setMessage(
                     "1. تأكد من اتصال الهاتف والشاشة بنفس شبكة Wi-Fi.\n\n" +
-                        "2. ستظهر شاشتك تلقائياً في القائمة (مثل TUBIO [192.168.0.232]). اضغط على «اتصال».\n\n" +
-                        "3. ستنتقل تلقائياً إلى الواجهة الثانية التي تعرض جميع تطبيقات هاتفك، مع نافذة منبثقة لبدء عرض شاشة الهاتف كاملة على التلفزيون بضغطة واحدة."
+                        "2. اختر شاشتك من القائمة (مثل TUBIO [192.168.0.232]) واضغط على «اتصال».\n\n" +
+                        "3. ستنتقل تلقائياً إلى استوديو البث وجميع التطبيقات لبدء عرض شاشة الهاتف كاملة مع الصوت الداخلي النقي وتسجيل الفيديو والتقاط الصور!"
                 )
-                .setPositiveButton("حسناً", null)
+                .setPositiveButton("ممتاز", null)
                 .show()
         }
     }
@@ -125,7 +152,7 @@ class ConnectionActivity : AppCompatActivity() {
 
                 if (connected != null) {
                     binding.tvConnectedDevice.visibility = View.VISIBLE
-                    binding.tvConnectedDevice.text = "متصل بـ: ${connected.displayTitle}"
+                    binding.tvConnectedDevice.text = "🟢 متصل بـ: ${connected.displayTitle}"
                 } else {
                     binding.tvConnectedDevice.visibility = View.GONE
                 }
@@ -136,12 +163,19 @@ class ConnectionActivity : AppCompatActivity() {
     private fun startDeviceScan() {
         refreshWifiBanner()
         scanJob?.cancel()
+        refreshSpinAnimator?.cancel()
+        refreshSpinAnimator = ObjectAnimator.ofFloat(binding.btnRefresh, View.ROTATION, 0f, 360f).apply {
+            duration = 900
+            repeatCount = ValueAnimator.INFINITE
+            interpolator = LinearInterpolator()
+            start()
+        }
+
         scanJob = lifecycleScope.launch {
             binding.progressScan.visibility = View.VISIBLE
             binding.tvEmptyTitle.text = "جاري البحث عن الشاشات المتاحة على Wi-Fi…"
             CastSessionManager.clearDiscoveredKeepConnected()
 
-            // Also probe saved IP directly if router multicast is restricted
             val prefs = getSharedPreferences("shadowtv_prefs", Context.MODE_PRIVATE)
             val savedIp = prefs.getString("last_tv_ip", null)
             val savedName = prefs.getString("last_tv_name", "TUBIO") ?: "TUBIO"
@@ -153,6 +187,9 @@ class ConnectionActivity : AppCompatActivity() {
 
             val found = discoveryManager.discoverDevices(timeoutMs = 3800)
             binding.progressScan.visibility = View.GONE
+            refreshSpinAnimator?.cancel()
+            binding.btnRefresh.rotation = 0f
+
             if (found.isEmpty() && CastSessionManager.discoveredDevices.value.isEmpty()) {
                 binding.tvEmptyTitle.text = "لم يتم العثور على شاشات تلقائياً بعد"
             }
@@ -252,6 +289,11 @@ class ConnectionActivity : AppCompatActivity() {
         ) {
             needed.add(Manifest.permission.ACCESS_FINE_LOCATION)
         }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            needed.add(Manifest.permission.RECORD_AUDIO)
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
             != PackageManager.PERMISSION_GRANTED
@@ -264,7 +306,7 @@ class ConnectionActivity : AppCompatActivity() {
     }
 
     private fun refreshWifiBanner() {
-        binding.tvWifiStatus.text = NetworkUtils.getWifiStatusDisplay(this)
+        binding.tvWifiStatus.text = "📶 ${NetworkUtils.getWifiStatusDisplay(this)}"
     }
 
     private fun String?.ifNullOrBlank(defaultVal: String): String {

@@ -7,24 +7,51 @@
     android:layoutDirection="rtl"
     android:orientation="vertical">
 
-    <!-- الشريط العلوي -->
+    <!-- الشريط العلوي الأنيق -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="58dp"
+        android:layout_height="62dp"
         android:background="@color/bg_card"
-        android:elevation="2dp"
+        android:elevation="3dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="16dp">
+        android:paddingHorizontal="18dp">
 
-        <TextView
+        <FrameLayout
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_circle_purple">
+
+            <ImageView
+                android:layout_width="19dp"
+                android:layout_height="19dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_tv_cast" />
+        </FrameLayout>
+
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:text="المطابقة الذكية"
-            android:textColor="@color/text_primary"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="shadowTV"
+                android:textColor="@color/text_primary"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="بث الشاشة والصوت الذكي"
+                android:textColor="@color/purple_vivid"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <ImageButton
             android:id="@+id/btnHelp"
@@ -48,14 +75,15 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- بطاقة حالة الشبكة والاتصال -->
+            <!-- البطاقة الترحيبية المتدرجة النابضة بالحياة -->
             <LinearLayout
                 android:id="@+id/cardConnectionStatus"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_card_rounded"
+                android:background="@drawable/bg_hero_gradient"
+                android:elevation="4dp"
                 android:orientation="vertical"
-                android:padding="18dp">
+                android:padding="22dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -64,15 +92,27 @@
                     android:orientation="horizontal">
 
                     <FrameLayout
-                        android:layout_width="46dp"
-                        android:layout_height="46dp"
-                        android:background="@drawable/bg_circle_purple">
+                        android:layout_width="60dp"
+                        android:layout_height="60dp">
 
-                        <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
+                        <View
+                            android:id="@+id/viewPulseRing"
+                            android:layout_width="60dp"
+                            android:layout_height="60dp"
+                            android:background="@drawable/bg_glass_circle" />
+
+                        <FrameLayout
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
                             android:layout_gravity="center"
-                            android:src="@drawable/ic_tv_cast" />
+                            android:background="@drawable/bg_glass_circle">
+
+                            <ImageView
+                                android:layout_width="25dp"
+                                android:layout_height="25dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_tv_cast" />
+                        </FrameLayout>
                     </FrameLayout>
 
                     <LinearLayout
@@ -85,28 +125,35 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="التوصيل بجهاز النسخ المتطابق"
-                            android:textColor="@color/text_primary"
-                            android:textSize="16sp"
+                            android:text="التوصيل بالشاشة الذكية"
+                            android:textColor="@color/white"
+                            android:textSize="18sp"
                             android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/tvWifiStatus"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="الاتصال بشبكة Wi-Fi: جاري الفحص…"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="13sp" />
+                            android:layout_marginTop="6dp"
+                            android:background="@drawable/bg_glass_pill"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="4dp"
+                            android:text="📶 جاري فحص شبكة Wi-Fi…"
+                            android:textColor="#F3E8FF"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/tvConnectedDevice"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="متصل بـ: TUBIO [192.168.0.232]"
-                            android:textColor="@color/purple_primary"
-                            android:textSize="13sp"
+                            android:layout_marginTop="7dp"
+                            android:background="@drawable/bg_connected_pill"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="4dp"
+                            android:text="🟢 متصل بـ: TUBIO [192.168.0.232]"
+                            android:textColor="@color/status_connected"
+                            android:textSize="12sp"
                             android:textStyle="bold"
                             android:visibility="gone"
                             tools:visibility="visible" />
@@ -116,30 +163,30 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:lineSpacingExtra="3dp"
-                    android:text="تأكد من اتصال الهاتف والشاشة بنفس شبكة Wi-Fi، ثم اختر شاشتك للانتقال إلى واجهة التطبيقات وبث شاشة الهاتف كاملة."
-                    android:textColor="@color/text_muted"
-                    android:textSize="12sp" />
+                    android:layout_marginTop="14dp"
+                    android:lineSpacingExtra="4dp"
+                    android:text="استمتع ببث شاشة الهاتف كاملة مع الصوت الداخلي النقي، وتشغيل جميع تطبيقاتك وتسجيل الفيديو والتقاط الصور مباشرة!"
+                    android:textColor="#DDD6FE"
+                    android:textSize="12.5sp" />
 
                 <Button
                     android:id="@+id/btnGoToApps"
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:layout_marginTop="14dp"
-                    android:backgroundTint="@color/purple_primary"
-                    android:text="الانتقال إلى واجهة جميع التطبيقات وبث الشاشة"
-                    android:textColor="@color/white"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="16dp"
+                    android:backgroundTint="@color/white"
+                    android:text="فتح جميع التطبيقات واستوديو البث  ⬅"
+                    android:textColor="@color/purple_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- قسم الأجهزة المتاحة -->
+            <!-- عنوان قسم الشاشات المتاحة -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:layout_marginBottom="8dp"
+                android:layout_marginTop="22dp"
+                android:layout_marginBottom="10dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="4dp">
@@ -148,9 +195,9 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="الأجهزة المتاحة على الشبكة"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="14sp"
+                    android:text="📺 الشاشات المكتشفة على الشبكة"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
 
                 <ProgressBar
@@ -159,24 +206,25 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:layout_marginEnd="8dp"
-                    android:indeterminateTint="@color/purple_primary"
+                    android:indeterminateTint="@color/purple_vivid"
                     android:visibility="gone" />
 
                 <ImageButton
                     android:id="@+id/btnRefresh"
                     android:layout_width="38dp"
                     android:layout_height="38dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:background="@drawable/bg_seg_unselected"
                     android:contentDescription="تحديث البحث"
-                    android:padding="7dp"
+                    android:padding="8dp"
                     android:src="@drawable/ic_refresh" />
             </LinearLayout>
 
-            <!-- بطاقة قائمة الشاشات -->
+            <!-- بطاقة قائمة الأجهزة -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_card_rounded"
+                android:elevation="1dp"
                 android:orientation="vertical"
                 android:paddingVertical="8dp">
 
@@ -193,15 +241,28 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:orientation="vertical"
-                    android:padding="24dp">
+                    android:padding="26dp">
+
+                    <FrameLayout
+                        android:layout_width="54dp"
+                        android:layout_height="54dp"
+                        android:background="@drawable/bg_seg_unselected">
+
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_tv_outline" />
+                    </FrameLayout>
 
                     <TextView
                         android:id="@+id/tvEmptyTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
                         android:gravity="center"
                         android:text="جاري البحث عن الشاشات المتاحة…"
-                        android:textColor="@color/text_secondary"
+                        android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
@@ -210,38 +271,41 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:gravity="center"
-                        android:text="إذا لم تظهر شاشتك تلقائياً (مثل TUBIO)، يمكنك إضافة عنوان IP الخاص بها يدوياً بالأسفل."
+                        android:lineSpacingExtra="3dp"
+                        android:text="إذا لم تظهر شاشتك تلقائياً (مثل TUBIO)، اضغط على «إضافة عنوان IP يدوياً» بالأسفل للربط الفوري."
                         android:textColor="@color/text_muted"
                         android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- خيارات اتصال إضافية -->
+            <!-- بطاقة أدوات الاتصال السريع -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:background="@drawable/bg_card_rounded"
+                android:elevation="1dp"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="16dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="10dp"
-                    android:text="خيارات مساعدة للاتصال"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp"
+                    android:text="⚡ أدوات الاتصال السريع"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAddManualIp"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="match_parent"
-                    android:layout_height="46dp"
-                    android:text="إضافة عنوان IP للشاشة يدوياً (مثل 192.168.0.232)"
-                    android:textColor="@color/purple_primary"
-                    android:textSize="13sp" />
+                    android:layout_height="48dp"
+                    android:text="➕ إضافة عنوان IP للشاشة يدوياً (مثل 192.168.0.232)"
+                    android:textColor="@color/purple_vivid"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSystemMiracast"
@@ -249,7 +313,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="44dp"
                     android:layout_marginTop="4dp"
-                    android:text="فتح إعدادات البث اللاسلكي للنظام (Miracast)"
+                    android:text="📡 فتح إعدادات البث اللاسلكي للنظام (Miracast)"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
             </LinearLayout>

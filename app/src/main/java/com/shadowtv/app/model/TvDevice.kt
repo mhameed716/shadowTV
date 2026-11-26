@@ -6,6 +6,7 @@ data class TvDevice(
     val ipAddress: String,
     val locationUrl: String? = null,
     val avTransportControlUrl: String? = null,
+    val renderingControlUrl: String? = null,
     val manufacturer: String? = null,
     val modelName: String? = null,
     val isManual: Boolean = false

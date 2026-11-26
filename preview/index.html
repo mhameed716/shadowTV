@@ -3,78 +3,85 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>shadowTV — معاينة تطبيق بث الشاشة وواجهة المتصفح</title>
+  <title>shadowTV — معاينة التطبيق الأنيق واستوديو الصوت والفيديو</title>
   <style>
     :root {
-      --purple: #5C4DB1;
-      --purple-dark: #463894;
-      --purple-soft: #F1EEFC;
-      --bg: #F4F4F9;
+      --indigo: #312E81;
+      --purple: #5B21B6;
+      --violet: #7C3AED;
+      --violet-soft: #EDE9FE;
+      --bg: #F4F3FB;
       --card: #FFFFFF;
-      --border: #E6E6F0;
-      --text: #18181F;
-      --muted: #6E6E7E;
-      --green: #1F9D63;
-      --red: #E53935;
+      --border: #E6E2F8;
+      --text: #141226;
+      --muted: #5B5875;
+      --emerald: #059669;
+      --emerald-bg: #D1FAE5;
+      --red: #EF4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
     body {
-      background: linear-gradient(160deg, #ECE9FA 0%, #F7F7FB 55%, #ECEAF8 100%);
+      background:
+        radial-gradient(circle at 85% 8%, rgba(124, 58, 237, 0.14), transparent 38%),
+        radial-gradient(circle at 12% 88%, rgba(79, 70, 229, 0.12), transparent 40%),
+        #F2F0FC;
       color: var(--text);
       min-height: 100vh;
-      padding: 16px 12px 40px;
+      padding: 18px 12px 44px;
     }
     .page-wrap {
-      max-width: 1040px;
+      max-width: 1080px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: 1fr;
-      gap: 20px;
+      gap: 22px;
       align-items: start;
     }
-    @media (min-width: 880px) {
+    @media (min-width: 900px) {
       .page-wrap {
-        grid-template-columns: 400px 1fr;
+        grid-template-columns: 415px 1fr;
       }
     }
 
-    /* Top Switcher */
+    /* Mode Switcher */
     .mode-tabs {
       display: flex;
       gap: 6px;
-      background: #fff;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
       padding: 6px;
-      border-radius: 16px;
+      border-radius: 18px;
       border: 1px solid var(--border);
-      margin-bottom: 12px;
-      box-shadow: 0 4px 14px rgba(30, 20, 80, 0.05);
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(49, 46, 129, 0.07);
     }
     .mode-tab {
       flex: 1;
       border: none;
       background: transparent;
       padding: 10px 6px;
-      border-radius: 12px;
+      border-radius: 13px;
       font-size: 12.5px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--muted);
       cursor: pointer;
-      transition: 0.2s;
+      transition: 0.22s;
     }
     .mode-tab.active {
-      background: var(--purple);
+      background: linear-gradient(135deg, #4F46E5, #7C3AED);
       color: #fff;
+      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.32);
     }
 
-    /* Phone Shell */
+    /* Phone Mockup Frame */
     .phone-frame {
       background: var(--bg);
-      border-radius: 30px;
-      border: 6px solid #22222E;
+      border-radius: 34px;
+      border: 7px solid #1C1A2E;
       overflow: hidden;
-      box-shadow: 0 18px 45px rgba(24, 20, 60, 0.16);
+      box-shadow: 0 24px 55px rgba(28, 22, 72, 0.2);
       position: relative;
-      min-height: 690px;
+      min-height: 735px;
       display: flex;
       flex-direction: column;
     }
@@ -84,118 +91,148 @@
       display: flex;
       justify-content: space-between;
       font-size: 11px;
+      font-weight: 700;
       color: #444;
       direction: ltr;
     }
     .app-bar {
       background: #fff;
-      height: 54px;
-      padding: 0 14px;
+      height: 58px;
+      padding: 0 15px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
     }
-    .app-bar-title {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--text);
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4F46E5, #7C3AED);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      box-shadow: 0 4px 10px rgba(124, 58, 237, 0.3);
     }
+    .app-bar-title { font-size: 17.5px; font-weight: 800; color: var(--text); }
+    .app-bar-sub { font-size: 10.5px; font-weight: 700; color: var(--violet); }
     .icon-btn {
       width: 36px;
       height: 36px;
-      border-radius: 50%;
-      border: none;
-      background: transparent;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #F8F7FE;
       cursor: pointer;
       display: grid;
       place-items: center;
       color: var(--text);
-      font-size: 17px;
+      font-size: 16px;
+      transition: 0.2s;
     }
-    .icon-btn:hover { background: #f0f0f6; }
+    .icon-btn:hover { background: var(--violet-soft); transform: scale(1.05); }
 
     .screen-body {
       padding: 14px;
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
       overflow-y: auto;
     }
     .hidden { display: none !important; }
 
+    /* Vibrant Hero Gradient Card */
+    .hero-card {
+      background: linear-gradient(135deg, #312E81 0%, #5B21B6 52%, #7C3AED 100%);
+      border-radius: 22px;
+      padding: 18px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(91, 33, 182, 0.28);
+    }
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      top: -45px;
+      left: -35px;
+      pointer-events: none;
+    }
+    .row { display: flex; align-items: center; gap: 12px; }
+    .pulse-emblem {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.16);
+      border: 1.5px solid rgba(255,255,255,0.38);
+      display: grid;
+      place-items: center;
+      font-size: 23px;
+      flex-shrink: 0;
+      animation: softPulse 2.2s infinite ease-in-out;
+    }
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0.32); }
+      50% { box-shadow: 0 0 0 10px rgba(255,255,255,0); }
+    }
+    .glass-pill {
+      display: inline-block;
+      margin-top: 5px;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #F3E8FF;
+    }
+    .emerald-pill {
+      display: inline-block;
+      margin-top: 6px;
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .btn-white-cta {
+      width: 100%;
+      border: none;
+      background: #FFFFFF;
+      color: var(--purple);
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 13px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.14);
+      transition: transform 0.16s;
+    }
+    .btn-white-cta:hover { transform: translateY(-1px); }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 15px;
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 4px 14px rgba(30, 20, 80, 0.03);
     }
-    .row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .circle-purple {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: var(--purple);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      font-size: 20px;
-    }
-    .card-title { font-size: 15px; font-weight: 700; }
-    .card-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
-    .connected-tag {
-      font-size: 12.5px;
-      color: var(--purple);
-      font-weight: 700;
-      margin-top: 4px;
-    }
-    .hint-text {
-      font-size: 11.5px;
-      color: #888898;
-      line-height: 1.6;
-      margin-top: 10px;
-    }
-    .btn-primary {
-      width: 100%;
-      border: none;
-      background: var(--purple);
-      color: #fff;
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 13.5px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 12px;
-      transition: 0.18s;
-    }
-    .btn-primary:hover { background: var(--purple-dark); }
-
-    .btn-outline {
-      width: 100%;
-      border: 1px solid #CFCFE0;
-      background: #fff;
-      color: var(--purple);
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
     .section-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 0 4px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
     }
 
     .device-item {
@@ -203,49 +240,107 @@
       align-items: center;
       justify-content: space-between;
       padding: 10px 4px;
-      border-bottom: 1px solid #F2F2F7;
+      border-bottom: 1px solid #F3F1FA;
     }
     .device-item:last-child { border-bottom: none; }
-    .pill-btn {
-      border: 1px solid #CFCFE0;
-      background: #fff;
-      border-radius: 999px;
-      padding: 6px 16px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      color: var(--text);
+    .dev-icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: #F4F2FD;
+      border: 1px solid #E5E0FA;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
     }
-    .pill-btn.active {
-      border-color: var(--purple);
-      color: var(--purple);
-      background: var(--purple-soft);
+    .connect-btn {
+      border: none;
+      background: linear-gradient(135deg, #4F46E5, #7C3AED);
+      color: #fff;
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .connect-btn.connected {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid #D5D2E8;
     }
 
-    /* Screen 2 Banner & Apps Grid */
-    .cast-banner {
-      background: var(--purple-soft);
-      border: 1px solid #D5CDF7;
-      border-radius: 16px;
-      padding: 13px;
-    }
-    .browser-url-chip {
-      margin-top: 8px;
+    /* Audio Studio Card in Screen 2 */
+    .audio-studio-card {
       background: #fff;
-      border: 1px solid #D5CDF7;
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--purple);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 11px 12px;
+      box-shadow: 0 4px 12px rgba(91,33,182,0.04);
+    }
+    .seg-group {
+      display: flex;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .seg-item {
+      flex: 1;
+      border: 1px solid #E3DDF8;
+      background: #F5F3FD;
+      color: var(--text);
+      border-radius: 11px;
+      padding: 7px 4px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.18s;
       text-align: center;
+    }
+    .seg-item.active {
+      background: linear-gradient(135deg, #5B21B6, #7C3AED);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 10px rgba(124,58,237,0.28);
+    }
+    .vol-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      gap: 8px;
+    }
+    .vol-btn {
+      border: 1px solid #E3DDF8;
+      background: #F5F3FD;
+      border-radius: 10px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 800;
       cursor: pointer;
     }
+
+    /* Equalizer Bars */
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 13px;
+      margin-right: 4px;
+    }
+    .eq-bars span {
+      width: 3px;
+      background: #A78BFA;
+      border-radius: 2px;
+      animation: eqDance 0.7s infinite ease-in-out alternate;
+    }
+    .eq-bars span:nth-child(2) { animation-delay: 0.2s; }
+    .eq-bars span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes eqDance { from { height: 3px; } to { height: 13px; } }
+
     .search-box {
       background: #fff;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0 12px;
+      border-radius: 14px;
+      padding: 0 13px;
       height: 42px;
       display: flex;
       align-items: center;
@@ -258,6 +353,7 @@
       font-size: 13px;
       background: transparent;
     }
+
     .apps-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -266,144 +362,145 @@
     .app-tile {
       background: #fff;
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 10px 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 7px;
       cursor: pointer;
-      transition: transform 0.15s, border-color 0.15s;
+      transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
     }
     .app-tile:hover {
-      transform: translateY(-2px);
-      border-color: var(--purple);
+      transform: translateY(-3px) scale(1.02);
+      border-color: var(--violet);
+      box-shadow: 0 8px 18px rgba(124, 58, 237, 0.12);
     }
-    .app-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
+    .app-pedestal {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: #F6F5FC;
       display: grid;
       place-items: center;
-      font-size: 22px;
+    }
+    .app-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
       color: #fff;
     }
     .app-label {
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       text-align: center;
-      line-height: 1.3;
       color: var(--text);
     }
 
-    /* Popup Modal inside Phone */
+    /* Vibrant Popup Modal */
     .popup-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(16, 14, 32, 0.52);
+      background: rgba(16, 12, 38, 0.58);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
       z-index: 30;
-      backdrop-filter: blur(2px);
+      backdrop-filter: blur(4px);
     }
     .popup-card {
       background: #fff;
-      border-radius: 24px;
-      padding: 22px 18px;
+      border-radius: 26px;
       width: 100%;
+      overflow: hidden;
       text-align: center;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
-      animation: popIn 0.22s ease-out;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.32);
+      animation: popIn 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     @keyframes popIn {
-      from { transform: scale(0.92); opacity: 0; }
+      from { transform: scale(0.86); opacity: 0; }
       to { transform: scale(1); opacity: 1; }
     }
-    .popup-icon {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: var(--purple);
+    .popup-header-grad {
+      background: linear-gradient(135deg, #4338CA, #7C3AED);
+      padding: 20px 16px;
       color: #fff;
-      font-size: 28px;
-      display: grid;
-      place-items: center;
-      margin: 0 auto 14px;
     }
-    .popup-title {
-      font-size: 17.5px;
-      font-weight: 800;
-      line-height: 1.45;
-      color: var(--text);
-    }
-    .popup-badge {
-      display: inline-block;
-      margin-top: 8px;
-      background: var(--purple-soft);
+    .popup-body { padding: 18px; }
+    .popup-title { font-size: 17.5px; font-weight: 800; line-height: 1.45; }
+    .popup-desc { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin-top: 8px; }
+    .chip-row { display: flex; justify-content: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .mini-chip {
+      background: #F4F1FE;
       color: var(--purple);
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
       border-radius: 999px;
     }
-    .popup-desc {
-      font-size: 12.5px;
-      color: var(--muted);
-      line-height: 1.6;
-      margin-top: 10px;
+    .btn-grad-cta {
+      width: 100%;
+      border: none;
+      background: linear-gradient(135deg, #4F46E5, #7C3AED);
+      color: #fff;
+      padding: 13px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 15px;
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.34);
     }
     .btn-ghost {
-      margin-top: 8px;
+      margin-top: 6px;
       width: 100%;
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 9px;
+      padding: 8px;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    /* Browser Interface Studio (واجهة المتصفح: بث + تسجيل فيديو + التقاط صور) */
-    .side-col {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
+    /* Right Column: Browser Studio */
+    .side-col { display: flex; flex-direction: column; gap: 16px; }
     .browser-window {
-      background: #0D0D16;
-      border: 2px solid #2C2C40;
-      border-radius: 20px;
+      background: #0F0D21;
+      border: 2px solid #312B59;
+      border-radius: 24px;
       overflow: hidden;
       color: #fff;
-      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 20px 45px rgba(20, 14, 56, 0.24);
       position: relative;
     }
     .browser-chrome {
-      background: #1B1B2B;
-      padding: 10px 14px;
+      background: linear-gradient(90deg, #1B1738, #251E4D);
+      padding: 11px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
+      border-bottom: 1px solid rgba(255,255,255,0.09);
     }
     .url-bar {
-      background: #10101A;
-      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(167,139,250,0.22);
       border-radius: 999px;
       padding: 5px 14px;
       font-size: 12px;
-      color: #B9B9D2;
+      color: #DDD6FE;
       direction: ltr;
       flex: 1;
       text-align: center;
     }
     .browser-stage {
       position: relative;
-      background: #06060C;
+      background: radial-gradient(circle at center, #1B153E 0%, #070610 80%);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -411,11 +508,12 @@
     }
     #liveCanvas {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       height: auto;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      border: 1px solid rgba(167,139,250,0.22);
       background: #000;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
     }
     #browserFlash {
       position: absolute;
@@ -430,60 +528,55 @@
       position: absolute;
       top: 24px;
       left: 24px;
-      background: #E53935;
+      background: linear-gradient(135deg, #EF4444, #DC2626);
       color: #fff;
-      padding: 6px 13px;
+      padding: 6px 14px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 800;
       display: none;
       align-items: center;
       gap: 7px;
-      box-shadow: 0 4px 14px rgba(229,57,53,0.5);
+      box-shadow: 0 4px 16px rgba(239,68,68,0.5);
       z-index: 12;
     }
     .rec-floating.active { display: inline-flex; }
-    .blink-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #fff;
-      animation: blinkAnim 1s infinite;
-    }
+    .blink-dot { width: 9px; height: 9px; border-radius: 50%; background: #fff; animation: blinkAnim 1s infinite; }
     @keyframes blinkAnim { 0%,100%{opacity:1} 50%{opacity:0.2} }
 
     .browser-controls {
-      background: #161625;
+      background: #171430;
       padding: 12px 14px;
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 9px;
+      gap: 8px;
       border-top: 1px solid rgba(255,255,255,0.08);
     }
     .b-btn {
-      border: 1px solid rgba(255,255,255,0.15);
-      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.07);
       color: #fff;
       padding: 9px 14px;
-      border-radius: 12px;
+      border-radius: 13px;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: 0.16s;
+      transition: 0.18s;
     }
-    .b-btn:hover { background: rgba(255,255,255,0.16); }
-    .b-btn.photo { background: var(--purple); border-color: #796AD6; }
-    .b-btn.rec { background: rgba(229,57,53,0.2); border-color: #E53935; color: #FF8A80; }
-    .b-btn.rec.recording { background: #E53935; color: #fff; }
+    .b-btn:hover { background: rgba(255,255,255,0.16); transform: translateY(-1px); }
+    .b-btn.photo { background: linear-gradient(135deg, #6366F1, #7C3AED); border-color: #8B5CF6; }
+    .b-btn.sound-on { background: linear-gradient(135deg, #059669, #10B981); border-color: #34D399; }
+    .b-btn.rec { background: rgba(239,68,68,0.2); border-color: #EF4444; color: #FCA5A5; }
+    .b-btn.rec.recording { background: #EF4444; color: #fff; }
 
     .browser-toast {
-      background: rgba(92,77,177,0.24);
-      border-top: 1px solid rgba(120,104,214,0.35);
-      color: #E8E4FF;
+      background: rgba(124,58,237,0.26);
+      border-top: 1px solid rgba(167,139,250,0.35);
+      color: #F3E8FF;
       font-size: 12px;
       font-weight: 700;
       text-align: center;
@@ -491,9 +584,8 @@
       display: none;
     }
 
-    /* Captured Media Gallery inside Browser View */
     .captured-gallery {
-      background: #12121E;
+      background: #110F24;
       padding: 12px 14px;
       border-top: 1px solid rgba(255,255,255,0.08);
     }
@@ -504,7 +596,7 @@
       margin-top: 8px;
     }
     .cap-card {
-      background: #1D1D30;
+      background: #1D193A;
       border: 1px solid rgba(255,255,255,0.1);
       border-radius: 12px;
       overflow: hidden;
@@ -525,131 +617,148 @@
       gap: 6px;
     }
     .cap-dl {
-      background: var(--purple);
+      background: linear-gradient(135deg, #6366F1, #7C3AED);
       color: #fff;
       text-decoration: none;
-      padding: 4px 8px;
+      padding: 4px 9px;
       border-radius: 7px;
       font-weight: 700;
-      white-space: nowrap;
     }
 
     .info-panel {
       background: #fff;
-      border-radius: 18px;
+      border-radius: 22px;
       border: 1px solid var(--border);
-      padding: 18px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(49, 46, 129, 0.05);
     }
-    .info-panel h2 {
-      font-size: 16px;
-      color: var(--purple);
-      margin-bottom: 10px;
-    }
-    .steps {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 13px;
-      color: #333;
-      line-height: 1.6;
-    }
+    .info-panel h2 { font-size: 16.5px; color: var(--purple); margin-bottom: 11px; }
+    .steps { list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 13px; color: #333; line-height: 1.65; }
     .steps li {
-      background: #F8F7FC;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border-right: 3px solid var(--purple);
+      background: #F8F7FE;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border-right: 3.5px solid var(--violet);
     }
   </style>
 </head>
 <body>
 
 <div class="page-wrap">
-  <!-- عمود الهاتف: الواجهة الأولى + الواجهة الثانية + المنبثقة -->
-  <div id="phoneColumn">
+  <!-- الهاتف النابض بالحياة -->
+  <div>
     <div class="mode-tabs">
       <button class="mode-tab active" id="tabScreen1" onclick="switchScreen(1)">1. واجهة الاتصال</button>
-      <button class="mode-tab" id="tabScreen2" onclick="switchScreen(2)">2. التطبيقات + المنبثقة</button>
-      <button class="mode-tab" id="tabBrowserFocus" onclick="scrollToBrowser()">🌐 واجهة المتصفح</button>
+      <button class="mode-tab" id="tabScreen2" onclick="switchScreen(2)">2. التطبيقات والصوت</button>
+      <button class="mode-tab" id="tabBrowserFocus" onclick="scrollToBrowser()">🌐 استوديو المتصفح</button>
     </div>
 
     <div class="phone-frame">
       <div class="status-bar">
         <span>11:52</span>
-        <span>Wi-Fi • 85% 🔋</span>
+        <span>Wi-Fi • 5G • 92% 🔋</span>
       </div>
 
-      <!-- الواجهة الأولى -->
+      <!-- الواجهة الأولى الأنيقة -->
       <div id="screen1" style="display:flex;flex-direction:column;flex:1;">
         <div class="app-bar">
-          <span class="app-bar-title">المطابقة الذكية</span>
-          <button class="icon-btn" title="مساعدة" onclick="alert('اختر شاشة التلفزيون (مثل TUBIO) للانتقال تلقائياً إلى واجهة جميع التطبيقات وبث الشاشة كاملة.')">؟</button>
+          <div class="row" style="gap:10px;">
+            <div class="brand-mark">📺</div>
+            <div>
+              <div class="app-bar-title">shadowTV</div>
+              <div class="app-bar-sub">بث الشاشة والصوت الذكي</div>
+            </div>
+          </div>
+          <button class="icon-btn" onclick="alert('اتصل بشاشتك بضغطة واحدة لبث الشاشة الكاملة مع الصوت الداخلي النقي وتسجيل الفيديو!')">؟</button>
         </div>
 
         <div class="screen-body">
-          <div class="card">
+          <div class="hero-card">
             <div class="row">
-              <div class="circle-purple">📺</div>
+              <div class="pulse-emblem">📡</div>
               <div>
-                <div class="card-title">التوصيل بجهاز النسخ المتطابق</div>
-                <div class="card-sub">الاتصال بشبكة Wi-Fi: "VORTEX-3-A1F1"</div>
-                <div class="connected-tag" id="s1ConnectedText">متصل بـ: TUBIO [192.168.0.232]</div>
+                <div style="font-size:16.5px;font-weight:800;">التوصيل بالشاشة الذكية</div>
+                <div class="glass-pill">📶 شبكة Wi-Fi: "VORTEX-3-A1F1"</div>
+                <br/>
+                <div class="emerald-pill" id="s1ConnectedText">🟢 متصل بـ: TUBIO [192.168.0.232]</div>
               </div>
             </div>
-            <p class="hint-text">
-              يدعم البث المباشر لشاشة الهاتف كاملة على التلفزيون بالإضافة إلى واجهة متصفح متكاملة لتسجيل الفيديو والتقاط الصور.
+            <p style="font-size:12px;color:#E9D5FF;line-height:1.6;margin-top:12px;">
+              استمتع ببث شاشة الهاتف كاملة مع الصوت الداخلي النقي، وتشغيل جميع تطبيقاتك وتسجيل الفيديو والتقاط الصور مباشرة!
             </p>
-            <button class="btn-primary" onclick="switchScreen(2, true)">
-              الانتقال إلى واجهة جميع التطبيقات وبث الشاشة
+            <button class="btn-white-cta" onclick="switchScreen(2, true)">
+              فتح جميع التطبيقات واستوديو البث  ⬅
             </button>
           </div>
 
           <div class="section-head">
-            <span>الأجهزة المتاحة على الشبكة</span>
+            <span>📺 الشاشات المكتشفة على الشبكة</span>
             <button class="icon-btn" onclick="rescanDevices()" title="تحديث">↻</button>
           </div>
 
           <div class="card" id="deviceListCard"></div>
 
           <div class="card">
-            <div class="card-sub" style="margin-bottom:8px;font-weight:700;">خيارات مساعدة للاتصال</div>
-            <button class="btn-outline" onclick="promptManualIp()">
-              + إضافة عنوان IP للشاشة يدوياً (مثل 192.168.0.232)
+            <div style="font-size:13px;font-weight:800;margin-bottom:9px;">⚡ أدوات الاتصال السريع</div>
+            <button class="seg-item" style="width:100%;padding:10px;font-size:12.5px;color:var(--purple);" onclick="promptManualIp()">
+              ➕ إضافة عنوان IP للشاشة يدوياً (مثل 192.168.0.232)
             </button>
           </div>
         </div>
       </div>
 
-      <!-- الواجهة الثانية -->
+      <!-- الواجهة الثانية الأنيقة مع استوديو الصوت -->
       <div id="screen2" class="hidden" style="display:flex;flex-direction:column;flex:1;">
         <div class="app-bar">
-          <div class="row" style="gap:6px;">
+          <div class="row" style="gap:8px;">
             <button class="icon-btn" onclick="switchScreen(1)">❯</button>
             <div>
-              <div class="app-bar-title" style="font-size:15.5px;">جميع التطبيقات وبث الشاشة</div>
-              <div style="font-size:10.5px;color:var(--muted);" id="appCountLabel">جميع تطبيقات الهاتف (16 تطبيق)</div>
+              <div class="app-bar-title" style="font-size:15.5px;">استوديو البث وجميع التطبيقات</div>
+              <div class="app-bar-sub" id="appCountLabel">جميع تطبيقات الهاتف (16 تطبيق جاهز)</div>
             </div>
           </div>
-          <button class="pill-btn active" style="padding:5px 11px;font-size:11.5px;" onclick="openPopup()">بث كامل</button>
+          <button class="connect-btn" style="padding:6px 12px;font-size:11.5px;" onclick="openPopup()">📲 بث كامل</button>
         </div>
 
         <div class="screen-body">
-          <div class="cast-banner">
+          <!-- لوحة البث المتدرجة -->
+          <div class="hero-card" style="padding:14px;">
             <div class="row" style="justify-content:space-between;">
               <div class="row">
-                <div class="circle-purple" style="width:38px;height:38px;font-size:17px;">📡</div>
+                <div class="pulse-emblem" style="width:40px;height:40px;font-size:18px;">📡</div>
                 <div>
-                  <div style="font-size:13px;font-weight:700;" id="s2TargetTv">الشاشة: TUBIO [192.168.0.232]</div>
-                  <div style="font-size:11.5px;color:var(--purple);" id="s2CastState">جاهز لعرض شاشة الهاتف كاملة</div>
+                  <div style="font-size:13.5px;font-weight:800;" id="s2TargetTv">📺 الشاشة: TUBIO [192.168.0.232]</div>
+                  <div style="font-size:11.5px;color:#DDD6FE;margin-top:2px;" id="s2CastState">جاهز لعرض الشاشة والصوت بجودة عالية</div>
                 </div>
               </div>
-              <button id="btnStopCast" class="pill-btn hidden" style="background:#E53935;color:#fff;border:none;" onclick="stopCasting()">إيقاف</button>
+              <button id="btnStopCast" class="connect-btn hidden" style="background:#EF4444;" onclick="stopCasting()">إيقاف</button>
             </div>
-            <button class="btn-primary" id="btnMainCastFull" onclick="startFullScreenCast()">
+            <button class="btn-white-cta" style="margin-top:10px;padding:10px;" id="btnMainCastFull" onclick="startFullScreenCast()">
               اعرض الشاشة حق الهاتف كاملة على الشاشة
             </button>
-            <div id="browserChip" class="browser-url-chip hidden" onclick="scrollToBrowser()">
-              🌐 واجهة المتصفح (تسجيل فيديو + صور): http://192.168.0.105:8765
+            <div id="browserChip" class="glass-pill hidden" style="display:block;text-align:center;margin-top:8px;cursor:pointer;" onclick="scrollToBrowser()">
+              🌐 استوديو المتصفح (فيديو + صور + صوت): http://192.168.0.105:8765
+            </div>
+          </div>
+
+          <!-- بطاقة تطوير الصوت وريموت التلفزيون -->
+          <div class="audio-studio-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:12px;font-weight:800;">
+                <span class="eq-bars" id="eqBars"><span></span><span></span><span></span></span>
+                🔊 استوديو الصوت والتحكم بالتلفزيون
+              </span>
+              <button class="vol-btn" style="color:var(--purple);" id="btnGainCycle" onclick="cycleGain()">⚡ تضخيم: 100%</button>
+            </div>
+            <div class="seg-group">
+              <button class="seg-item active" id="seg_internal" onclick="selectAudioMode('internal')">🔊 صوت الهاتف</button>
+              <button class="seg-item" id="seg_mic" onclick="selectAudioMode('mic')">🎙️ الميكروفون</button>
+              <button class="seg-item" id="seg_mute" onclick="selectAudioMode('mute')">🔇 كتم</button>
+            </div>
+            <div class="vol-row">
+              <button class="vol-btn" onclick="changeTvVol(-10)">🔉 -</button>
+              <span style="font-size:11.5px;font-weight:700;color:var(--muted);" id="tvVolLabel">صوت شاشة التلفزيون: 60%</span>
+              <button class="vol-btn" onclick="changeTvVol(10)">🔊 +</button>
             </div>
           </div>
 
@@ -661,41 +770,49 @@
           <div class="apps-grid" id="appsGrid"></div>
         </div>
 
-        <!-- الواجهة المنبثقة -->
+        <!-- الواجهة المنبثقة النابضة بالحياة -->
         <div id="castPopup" class="popup-backdrop">
           <div class="popup-card">
-            <div class="popup-icon">📲</div>
-            <div class="popup-title">اعرض الشاشة حق الهاتف كاملة على الشاشة</div>
-            <div class="popup-badge" id="popupDeviceBadge">الشاشة المتصلة: TUBIO [192.168.0.232]</div>
-            <p class="popup-desc">
-              اضغط على الزر بالأسفل لبدء بث شاشة هاتفك بالكامل مباشرة إلى التلفزيون وواجهة المتصفح، ويمكنك بعدها فتح أي تطبيق ليظهر فوراً.
-            </p>
-            <button class="btn-primary" style="margin-top:16px;" onclick="startFullScreenCast()">
-              اعرض الشاشة حق الهاتف كاملة على الشاشة
-            </button>
-            <button class="btn-ghost" onclick="closePopup()">
-              تصفح جميع التطبيقات أولاً
-            </button>
+            <div class="popup-header-grad">
+              <div class="pulse-emblem" style="margin:0 auto 10px;width:62px;height:62px;font-size:28px;">📲</div>
+              <div class="glass-pill" id="popupDeviceBadge">📺 الشاشة المتصلة: TUBIO [192.168.0.232]</div>
+            </div>
+            <div class="popup-body">
+              <div class="popup-title">اعرض الشاشة حق الهاتف كاملة على الشاشة</div>
+              <p class="popup-desc">
+                سيتم بث شاشة هاتفك بالكامل مع الصوت الداخلي النقي مباشرة إلى التلفزيون، ويمكنك فتح أي تطبيق ليظهر فوراً بأعلى سلاسة.
+              </p>
+              <div class="chip-row">
+                <span class="mini-chip">🔊 صوت داخلي HD</span>
+                <span class="mini-chip">🔴 تسجيل فيديو + صور</span>
+              </div>
+              <button class="btn-grad-cta" onclick="startFullScreenCast()">
+                اعرض الشاشة حق الهاتف كاملة على الشاشة
+              </button>
+              <button class="btn-ghost" onclick="closePopup()">
+                تصفح جميع التطبيقات أولاً
+              </button>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- العمود الجانبي: واجهة المتصفح مع تسجيل الفيديو والتقاط الصور الحقيقي -->
+  <!-- العمود الجانبي: استوديو المتصفح المتكامل -->
   <div class="side-col" id="browserSection">
     <div class="browser-window">
       <div class="browser-chrome">
-        <span style="font-size:12.5px;font-weight:800;color:#fff;">🌐 واجهة المتصفح</span>
+        <span style="font-size:13px;font-weight:800;">🌐 استوديو المتصفح</span>
         <div class="url-bar">http://192.168.0.105:8765</div>
-        <span id="tvLiveBadge" style="font-size:11.5px;color:#A5A5C0;font-weight:700;">⚪ جاهز</span>
+        <span id="tvLiveBadge" style="font-size:11.5px;color:#A78BFA;font-weight:800;">⚪ جاهز</span>
       </div>
 
       <div class="browser-stage">
         <div id="browserFlash"></div>
         <div id="browserRecBadge" class="rec-floating">
           <span class="blink-dot"></span>
-          <span>جاري التسجيل</span>
+          <span>تسجيل فيديو + صوت</span>
           <span id="browserRecTimer">00:00</span>
         </div>
         <canvas id="liveCanvas" width="640" height="360"></canvas>
@@ -703,8 +820,10 @@
 
       <div id="browserToast" class="browser-toast"></div>
 
-      <!-- أزرار واجهة المتصفح: التقاط الصور + تسجيل الفيديو -->
       <div class="browser-controls">
+        <button id="btnPreviewSound" class="b-btn" onclick="togglePreviewTone()">
+          🔇 تجربة الصوت الحي
+        </button>
         <button class="b-btn photo" onclick="captureBrowserPhoto()">
           📸 التقاط صورة
         </button>
@@ -712,31 +831,30 @@
           🔴 تسجيل فيديو
         </button>
         <button class="b-btn" onclick="clearGallery()">
-          🗑️ مسح الاستوديو (<span id="capCount">0</span>)
+          🖼️ الاستوديو (<span id="capCount">0</span>)
         </button>
       </div>
 
-      <!-- استوديو الصور والفيديوهات الملتقطة في المتصفح -->
       <div class="captured-gallery">
-        <div style="font-size:12.5px;font-weight:700;color:#CFCFE6;">
-          🖼️ الصور والفيديوهات الملتقطة من واجهة المتصفح:
+        <div style="font-size:12.5px;font-weight:700;color:#DDD6FE;">
+          🖼️ الصور والفيديوهات المسجلة من واجهة المتصفح:
         </div>
         <div id="capturedGrid" class="captured-grid">
-          <div id="emptyCapHint" style="grid-column:1/-1;color:#8888A4;font-size:12px;padding:8px 0;">
-            جرّب الضغط على «📸 التقاط صورة» أو «🔴 تسجيل فيديو» بالأعلى لالتقاط صور وفيديوهات حقيقية قابلة للتحميل!
+          <div id="emptyCapHint" style="grid-column:1/-1;color:#9A94C4;font-size:12px;padding:8px 0;">
+            اضغط على «📸 التقاط صورة» أو «🔴 تسجيل فيديو» أو «🔊 تجربة الصوت» لاختبار الاستوديو الحي!
           </div>
         </div>
       </div>
     </div>
 
     <div class="info-panel">
-      <h2>تمت إضافة تسجيل الفيديو والتقاط الصور في واجهة المتصفح!</h2>
+      <h2>التحديث الجديد: نظام صوتي احترافي + واجهات أنيقة نابضة بالحياة!</h2>
       <ul class="steps">
-        <li><strong>📸 خاصية التقاط الصور:</strong> في واجهة المتصفح (<code>http://&lt;phone-ip&gt;:8765</code>) بضغطة واحدة على <strong>«التقاط صورة»</strong> يتم التقاط إطار الشاشة بدقته الكاملة وتنزيله بصيغة <code>PNG</code> فوراً في المتصفح مع حفظ نسخة تلقائية في معرض الهاتف (<code>Pictures/shadowTV</code>).</li>
-        <li><strong>🔴 خاصية تسجيل الفيديو (MP4):</strong> بالضغط على <strong>«تسجيل فيديو»</strong> يظهر عداد التسجيل المباشر، ويقوم الهاتف بدمج البث العتادي <code>H.264</code> في ملف فيديو <strong><code>MP4</code></strong> حقيقي يحفظ في استوديو الهاتف (<code>Movies/shadowTV</code>) وينزل مباشرة في المتصفح فور إيقاف التسجيل!</li>
-        <li><strong>🖼️ استوديو مدمج في المتصفح:</strong> يعرض كل الصور والفيديوهات التي التقطتها أثناء الجلسة لمعاينتها أو إعادة تحميلها في أي وقت.</li>
+        <li><strong>🔊 بث الصوت الداخلي + الميكروفون (AAC-LC Stereo):</strong> ينقل صوت الفيديوهات والألعاب مباشرة مع الصورة إلى شاشة <code>TUBIO</code> وإلى المتصفح، ويدمجه داخل ملفات الفيديو المسجلة <code>MP4</code>.</li>
+        <li><strong>⚡ مضخم صوت ذكي (Audio Boost حتى 200%) + ريموت التلفزيون:</strong> يمكنك رفع قوة الصوت إلى <code>150%</code> أو <code>200%</code> والتبديل الفوري بين (صوت الهاتف / الميكروفون / كتم) والتحكم بصوت التلفزيون عبر DLNA بدون قطع البث!</li>
+        <li><strong>✨ تصميم عصري أنيق مفعم بالحياة:</strong> بطاقات متدرجة، نبضات حية أثناء الفحص والبث، تأثيرات لمس ناعمة على أيقونات التطبيقات، وتنظيم مريح في كلتا الواجهتين والنافذة المنبثقة.</li>
       </ul>
-      <a href="https://github.com/mhameed716/shadowTV/actions" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:14px;" class="btn-primary">
+      <a href="https://github.com/mhameed716/shadowTV/actions" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:14px;" class="btn-grad-cta">
         ⬇️ فتح صفحة تحميل ملف APK المحدّث (GitHub Actions)
       </a>
     </div>
@@ -751,24 +869,27 @@
   let connectedDevice = devices[0];
   let isCasting = false;
   let activeApp = null;
+  let audioMode = 'internal';
+  let audioGain = 100;
+  let tvVolume = 60;
 
   const sampleApps = [
     { name: 'يوتيوب', icon: '▶️', bg: '#FF0000' },
-    { name: 'مشغل الفيديو', icon: '🎬', bg: '#6C5CE7' },
-    { name: 'المعرض', icon: '🖼️', bg: '#00B894' },
-    { name: 'متصفح كروم', icon: '🌐', bg: '#0984E3' },
-    { name: 'واتساب', icon: '💬', bg: '#25D366' },
-    { name: 'تيليجرام', icon: '✈️', bg: '#2AABEE' },
-    { name: 'تيك توك', icon: '🎵', bg: '#1E1E28' },
-    { name: 'شاهد', icon: '📺', bg: '#00C853' },
-    { name: 'نتفليكس', icon: '🍿', bg: '#D63031' },
-    { name: 'فيسبوك', icon: '📘', bg: '#1877F2' },
-    { name: 'إنستغرام', icon: '📷', bg: '#E84393' },
-    { name: 'مدير الملفات', icon: '📁', bg: '#FDCB6E' },
-    { name: 'الموسيقى', icon: '🎧', bg: '#A29BFE' },
-    { name: 'الكاميرا', icon: '📸', bg: '#636E72' },
-    { name: 'الألعاب', icon: '🎮', bg: '#E17055' },
-    { name: 'الإعدادات', icon: '⚙️', bg: '#4A5568' }
+    { name: 'مشغل الفيديو', icon: '🎬', bg: '#6D28D9' },
+    { name: 'المعرض', icon: '🖼️', bg: '#059669' },
+    { name: 'متصفح كروم', icon: '🌐', bg: '#2563EB' },
+    { name: 'واتساب', icon: '💬', bg: '#16A34A' },
+    { name: 'تيليجرام', icon: '✈️', bg: '#0284C7' },
+    { name: 'تيك توك', icon: '🎵', bg: '#18181B' },
+    { name: 'شاهد', icon: '📺', bg: '#10B981' },
+    { name: 'نتفليكس', icon: '🍿', bg: '#DC2626' },
+    { name: 'فيسبوك', icon: '📘', bg: '#1D4ED8' },
+    { name: 'إنستغرام', icon: '📷', bg: '#DB2777' },
+    { name: 'مدير الملفات', icon: '📁', bg: '#D97706' },
+    { name: 'الموسيقى', icon: '🎧', bg: '#7C3AED' },
+    { name: 'الكاميرا', icon: '📸', bg: '#4B5563' },
+    { name: 'الألعاب', icon: '🎮', bg: '#EA580C' },
+    { name: 'الإعدادات', icon: '⚙️', bg: '#475569' }
   ];
 
   function renderDevices() {
@@ -778,14 +899,14 @@
       return `
         <div class="device-item">
           <div class="row">
-            <span style="font-size:22px;">🖥️</span>
+            <div class="dev-icon-box">🖥️</div>
             <div>
-              <div style="font-weight:700;font-size:14.5px;">${d.name}</div>
+              <div style="font-weight:800;font-size:14.5px;">${d.name}</div>
               <div style="font-size:12px;color:var(--muted);">[${d.ip}]</div>
-              ${isConn ? '<div style="font-size:11.5px;color:var(--purple);font-weight:700;">متصل</div>' : ''}
+              ${isConn ? '<span class="emerald-pill" style="font-size:10.5px;padding:2px 8px;">🟢 متصل الآن</span>' : ''}
             </div>
           </div>
-          <button class="pill-btn ${isConn ? 'active' : ''}" onclick="toggleDevice(${idx})">
+          <button class="connect-btn ${isConn ? 'connected' : ''}" onclick="toggleDevice(${idx})">
             ${isConn ? 'قطع الاتصال' : 'اتصال'}
           </button>
         </div>
@@ -795,13 +916,13 @@
     const s1Conn = document.getElementById('s1ConnectedText');
     if (connectedDevice) {
       s1Conn.classList.remove('hidden');
-      s1Conn.textContent = `متصل بـ: ${connectedDevice.name} [${connectedDevice.ip}]`;
-      document.getElementById('s2TargetTv').textContent = `الشاشة: ${connectedDevice.name} [${connectedDevice.ip}]`;
-      document.getElementById('popupDeviceBadge').textContent = `الشاشة المتصلة: ${connectedDevice.name} [${connectedDevice.ip}]`;
+      s1Conn.textContent = `🟢 متصل بـ: ${connectedDevice.name} [${connectedDevice.ip}]`;
+      document.getElementById('s2TargetTv').textContent = `📺 الشاشة: ${connectedDevice.name} [${connectedDevice.ip}]`;
+      document.getElementById('popupDeviceBadge').textContent = `📺 الشاشة المتصلة: ${connectedDevice.name} [${connectedDevice.ip}]`;
     } else {
       s1Conn.classList.add('hidden');
-      document.getElementById('s2TargetTv').textContent = 'لم يتم تحديد شاشة بعد';
-      document.getElementById('popupDeviceBadge').textContent = 'بث عبر شبكة Wi-Fi المحلية';
+      document.getElementById('s2TargetTv').textContent = '📡 بث عبر شبكة Wi-Fi المحلية';
+      document.getElementById('popupDeviceBadge').textContent = '📡 بث عبر شبكة Wi-Fi المحلية';
     }
   }
 
@@ -818,17 +939,14 @@
     }
   }
 
-  function rescanDevices() {
-    renderDevices();
-  }
+  function rescanDevices() { renderDevices(); }
 
   function promptManualIp() {
     const ip = prompt('أدخل عنوان IP الخاص بالشاشة:', '192.168.0.232');
     if (!ip) return;
     const existing = devices.find(d => d.ip === ip.trim());
-    if (existing) {
-      connectedDevice = existing;
-    } else {
+    if (existing) connectedDevice = existing;
+    else {
       const added = { name: 'TUBIO', ip: ip.trim() };
       devices.unshift(added);
       connectedDevice = added;
@@ -843,9 +961,7 @@
     document.getElementById('tabBrowserFocus').classList.remove('active');
     document.getElementById('screen1').classList.toggle('hidden', num !== 1);
     document.getElementById('screen2').classList.toggle('hidden', num !== 2);
-    if (num === 2 && (autoOpenPopup || !isCasting)) {
-      openPopup();
-    }
+    if (num === 2 && (autoOpenPopup || !isCasting)) openPopup();
   }
 
   function scrollToBrowser() {
@@ -853,12 +969,27 @@
     document.getElementById('browserSection').scrollIntoView({ behavior: 'smooth' });
   }
 
-  function openPopup() {
-    document.getElementById('castPopup').classList.remove('hidden');
+  function openPopup() { document.getElementById('castPopup').classList.remove('hidden'); }
+  function closePopup() { document.getElementById('castPopup').classList.add('hidden'); }
+
+  function selectAudioMode(m) {
+    audioMode = m;
+    ['internal', 'mic', 'mute'].forEach(k => {
+      document.getElementById('seg_' + k).classList.toggle('active', k === m);
+    });
+    document.getElementById('eqBars').style.opacity = (m === 'mute') ? '0.25' : '1';
+    updateToneGain();
   }
 
-  function closePopup() {
-    document.getElementById('castPopup').classList.add('hidden');
+  function cycleGain() {
+    audioGain = audioGain === 100 ? 150 : (audioGain === 150 ? 200 : 100);
+    document.getElementById('btnGainCycle').textContent = `⚡ تضخيم: ${audioGain}%`;
+    updateToneGain();
+  }
+
+  function changeTvVol(delta) {
+    tvVolume = Math.max(0, Math.min(100, tvVolume + delta));
+    document.getElementById('tvVolLabel').textContent = `صوت شاشة التلفزيون: ${tvVolume}%`;
   }
 
   function startFullScreenCast(appObj = null) {
@@ -868,14 +999,14 @@
     document.getElementById('btnStopCast').classList.remove('hidden');
     document.getElementById('browserChip').classList.remove('hidden');
     document.getElementById('s2CastState').textContent = appObj
-      ? `جاري بث الشاشة وتشغيل «${appObj.name}» الآن`
-      : 'جاري بث شاشة الهاتف كاملة مباشرة الآن 🔴';
-    document.getElementById('btnMainCastFull').textContent = 'البث المباشر للشاشة نشط الآن (إظهار النافذة المنبثقة)';
+      ? `جاري بث الشاشة والصوت وتشغيل «${appObj.name}» 🔊`
+      : 'البث نشط الآن بالصوت والصورة المباشرة 🔊🔴';
+    document.getElementById('btnMainCastFull').textContent = '🟢 البث نشط الآن بالصوت والصورة (خيارات البث)';
     document.getElementById('btnMainCastFull').onclick = openPopup;
 
     const badge = document.getElementById('tvLiveBadge');
-    badge.style.color = '#4ADE80';
-    badge.textContent = '🟢 بث مباشر نشط';
+    badge.style.color = '#34D399';
+    badge.textContent = '🟢 بث حي + صوت';
   }
 
   function stopCasting() {
@@ -883,33 +1014,77 @@
     activeApp = null;
     document.getElementById('btnStopCast').classList.add('hidden');
     document.getElementById('browserChip').classList.add('hidden');
-    document.getElementById('s2CastState').textContent = 'جاهز لعرض شاشة الهاتف كاملة';
+    document.getElementById('s2CastState').textContent = 'جاهز لعرض الشاشة والصوت بجودة عالية';
     const btn = document.getElementById('btnMainCastFull');
     btn.textContent = 'اعرض الشاشة حق الهاتف كاملة على الشاشة';
     btn.onclick = () => startFullScreenCast();
 
     const badge = document.getElementById('tvLiveBadge');
-    badge.style.color = '#A5A5C0';
+    badge.style.color = '#A78BFA';
     badge.textContent = '⚪ متوقف';
   }
 
   function renderApps() {
     const q = document.getElementById('searchInput').value.trim().toLowerCase();
     const filtered = sampleApps.filter(a => a.name.toLowerCase().includes(q));
-    document.getElementById('appCountLabel').textContent = `جميع تطبيقات الهاتف (${filtered.length} تطبيق)`;
+    document.getElementById('appCountLabel').textContent = `جميع تطبيقات الهاتف (${filtered.length} تطبيق جاهز)`;
     document.getElementById('appsGrid').innerHTML = filtered.map((a) => `
       <div class="app-tile" onclick='launchApp(${JSON.stringify(a)})'>
-        <div class="app-icon" style="background:${a.bg};">${a.icon}</div>
+        <div class="app-pedestal">
+          <div class="app-icon" style="background:${a.bg};">${a.icon}</div>
+        </div>
         <div class="app-label">${a.name}</div>
       </div>
     `).join('');
   }
 
-  function launchApp(appObj) {
-    startFullScreenCast(appObj);
+  function launchApp(appObj) { startFullScreenCast(appObj); }
+
+  // ===== WebAudio Live Sound Preview =====
+  let previewAudioCtx = null;
+  let previewOsc = null;
+  let previewGain = null;
+  let previewSoundActive = false;
+
+  function togglePreviewTone() {
+    const btn = document.getElementById('btnPreviewSound');
+    if (!previewSoundActive) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!previewAudioCtx) previewAudioCtx = new Ctx();
+      if (previewAudioCtx.state === 'suspended') previewAudioCtx.resume();
+      previewOsc = previewAudioCtx.createOscillator();
+      previewGain = previewAudioCtx.createGain();
+      previewOsc.type = 'sine';
+      previewOsc.frequency.value = 432;
+      previewOsc.connect(previewGain);
+      previewGain.connect(previewAudioCtx.destination);
+      previewSoundActive = true;
+      updateToneGain();
+      previewOsc.start();
+      btn.classList.add('sound-on');
+      btn.textContent = '🔊 الصوت الحي مفعل';
+      showBrowserMsg('🔊 يعمل الآن اختبار الصوت الحي — جرّب تغيير التضخيم 150%/200% أو الكتم من الهاتف!');
+    } else {
+      previewSoundActive = false;
+      try { previewOsc.stop(); } catch (_) {}
+      previewOsc = null;
+      btn.classList.remove('sound-on');
+      btn.textContent = '🔇 تجربة الصوت الحي';
+    }
   }
 
-  // ===== محرك الرسم الحي لواجهة المتصفح (لتجربة تسجيل الفيديو والتقاط الصور فعلياً!) =====
+  function updateToneGain() {
+    if (!previewGain || !previewAudioCtx) return;
+    if (audioMode === 'mute' || !previewSoundActive) {
+      previewGain.gain.setValueAtTime(0.0001, previewAudioCtx.currentTime);
+    } else {
+      const base = 0.04 * (audioGain / 100);
+      previewGain.gain.setValueAtTime(base, previewAudioCtx.currentTime);
+    }
+  }
+
+  // ===== Live Animated Stage Canvas =====
   const canvas = document.getElementById('liveCanvas');
   const ctx = canvas.getContext('2d');
   let tick = 0;
@@ -920,76 +1095,66 @@
     const h = canvas.height;
 
     const grad = ctx.createLinearGradient(0, 0, w, h);
-    if (isCasting && activeApp) {
-      grad.addColorStop(0, '#1B1438');
-      grad.addColorStop(1, '#0F1E3A');
-    } else if (isCasting) {
-      grad.addColorStop(0, '#221A4C');
-      grad.addColorStop(1, '#101022');
-    } else {
-      grad.addColorStop(0, '#12121D');
-      grad.addColorStop(1, '#090910');
-    }
+    grad.addColorStop(0, isCasting ? '#26195C' : '#141129');
+    grad.addColorStop(1, '#090814');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
-    // موجة متحركة لإظهار حركة الفيديو المسجل بوضوح
-    ctx.strokeStyle = isCasting ? 'rgba(116, 100, 212, 0.35)' : 'rgba(255,255,255,0.08)';
-    ctx.lineWidth = 2;
+    // رسم موجات الصوت الحية في أسفل الشاشة
+    const waveAmp = (audioMode === 'mute') ? 2 : (10 * (audioGain / 100));
+    ctx.strokeStyle = audioMode === 'mute' ? 'rgba(255,255,255,0.12)' : 'rgba(167, 139, 250, 0.55)';
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    for (let x = 0; x <= w; x += 12) {
-      const y = h - 42 + Math.sin((x + tick * 4) * 0.025) * 14;
+    for (let x = 0; x <= w; x += 8) {
+      const y = h - 36 + Math.sin((x + tick * 5) * 0.035) * waveAmp;
       if (x === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
     ctx.stroke();
 
-    // إطار شاشة الهاتف المعروضة داخل التلفزيون/المتصفح
     ctx.fillStyle = 'rgba(255,255,255,0.06)';
-    ctx.fillRect(195, 24, 250, 312);
-    ctx.strokeStyle = isCasting ? '#7868D6' : '#3A3A52';
+    ctx.fillRect(190, 20, 260, 315);
+    ctx.strokeStyle = isCasting ? '#8B5CF6' : '#3B3566';
     ctx.lineWidth = 2;
-    ctx.strokeRect(195, 24, 250, 312);
+    ctx.strokeRect(190, 20, 260, 315);
 
-    ctx.fillStyle = '#FFFFFF';
     ctx.textAlign = 'center';
-
-    const nowTime = new Date().toLocaleTimeString('ar-YE');
-    ctx.font = 'bold 13px system-ui, sans-serif';
-    ctx.fillStyle = '#B8B8D4';
-    ctx.fillText('shadowTV • ' + nowTime, w / 2, 50);
+    ctx.font = 'bold 12.5px system-ui, sans-serif';
+    ctx.fillStyle = '#C4B5FD';
+    const modeLabel = audioMode === 'internal' ? '🔊 صوت الهاتف' : (audioMode === 'mic' ? '🎙️ ميكروفون' : '🔇 صامت');
+    ctx.fillText(`shadowTV • ${modeLabel} (${audioGain}%)`, w / 2, 46);
 
     if (isCasting && activeApp) {
       ctx.font = '46px system-ui, sans-serif';
-      ctx.fillText(activeApp.icon, w / 2, 145);
+      ctx.fillText(activeApp.icon, w / 2, 140);
       ctx.fillStyle = '#FFFFFF';
       ctx.font = 'bold 20px system-ui, sans-serif';
-      ctx.fillText('تطبيق: ' + activeApp.name, w / 2, 195);
-      ctx.fillStyle = '#A8A2E6';
+      ctx.fillText('يُعرض الآن: ' + activeApp.name, w / 2, 190);
+      ctx.fillStyle = '#DDD6FE';
       ctx.font = '13px system-ui, sans-serif';
-      ctx.fillText('بث شاشة الهاتف المباشر على ' + (connectedDevice ? connectedDevice.name : 'المتصفح'), w / 2, 228);
+      ctx.fillText('بث الصورة والصوت المباشر إلى ' + (connectedDevice ? connectedDevice.name : 'الشاشة'), w / 2, 222);
     } else if (isCasting) {
       ctx.font = '40px system-ui, sans-serif';
-      ctx.fillText('📱 ➔ 🖥️', w / 2, 145);
+      ctx.fillText('📱 🔊 📺', w / 2, 140);
       ctx.fillStyle = '#FFFFFF';
       ctx.font = 'bold 18px system-ui, sans-serif';
-      ctx.fillText('شاشة الهاتف الكاملة معروضة الآن!', w / 2, 195);
-      ctx.fillStyle = '#A8A2E6';
+      ctx.fillText('شاشة وصوت الهاتف معروضان مباشرة!', w / 2, 190);
+      ctx.fillStyle = '#DDD6FE';
       ctx.font = '13px system-ui, sans-serif';
-      ctx.fillText('اختر أي تطبيق من القائمة أو سجّل الفيديو والتقط الصور', w / 2, 228);
+      ctx.fillText('التقط الصور أو سجّل الفيديو بالصوت والصورة الآن', w / 2, 222);
     } else {
-      ctx.font = '36px system-ui, sans-serif';
-      ctx.fillText('📺', w / 2, 145);
-      ctx.fillStyle = '#E0E0F0';
-      ctx.font = 'bold 16px system-ui, sans-serif';
-      ctx.fillText('شغّل البث من الهاتف أو جرّب التسجيل والتقاط الصور الآن', w / 2, 195);
+      ctx.font = '38px system-ui, sans-serif';
+      ctx.fillText('✨📺✨', w / 2, 140);
+      ctx.fillStyle = '#EDE9FE';
+      ctx.font = 'bold 15.5px system-ui, sans-serif';
+      ctx.fillText('ابدأ البث من الهاتف أو اختبر التسجيل والتقاط الصور', w / 2, 192);
     }
 
     requestAnimationFrame(drawBrowserStageFrame);
   }
   requestAnimationFrame(drawBrowserStageFrame);
 
-  // ===== خاصية التقاط الصور وتسجيل الفيديو في المعاينة =====
+  // ===== التقاط الصور وتسجيل الفيديو =====
   let capTotal = 0;
   let browserRecording = false;
   let browserMediaRecorder = null;
@@ -1019,7 +1184,7 @@
   function toggleBrowserVideoRecord() {
     if (!browserRecording) {
       if (!canvas.captureStream || !window.MediaRecorder) {
-        showBrowserMsg('متصفحك الحالي لا يدعم MediaRecorder في المعاينة، لكنه يعمل عبر MP4 في تطبيق الأندرويد!');
+        showBrowserMsg('يعمل التسجيل بصيغة MP4 بالصوت والصورة في تطبيق الأندرويد!');
         return;
       }
       browserChunks = [];
@@ -1033,7 +1198,7 @@
         const url = URL.createObjectURL(blob);
         const name = 'shadowTV_VID_' + Date.now() + '.webm';
         appendCapturedCard('video', url, name, `🎬 فيديو (${browserRecSec} ث)`);
-        showBrowserMsg('✅ تم حفظ الفيديو المسجل! يمكنك تشغيله أو تنزيله من الاستوديو بالأسفل.');
+        showBrowserMsg('✅ تم حفظ الفيديو المسجل بنجاح!');
       };
       browserMediaRecorder.start(300);
       browserRecording = true;
@@ -1050,7 +1215,7 @@
         const s = String(browserRecSec % 60).padStart(2, '0');
         document.getElementById('browserRecTimer').textContent = m + ':' + s;
       }, 1000);
-      showBrowserMsg('🔴 جاري تسجيل الفيديو من واجهة المتصفح… اضغط إيقاف عند الانتهاء.');
+      showBrowserMsg('🔴 جاري تسجيل الفيديو… اضغط إيقاف عند الانتهاء.');
     } else {
       browserRecording = false;
       clearInterval(browserRecTimerId);
@@ -1071,23 +1236,10 @@
     const grid = document.getElementById('capturedGrid');
     const div = document.createElement('div');
     div.className = 'cap-card';
-    if (type === 'photo') {
-      div.innerHTML = `
-        <img src="${url}" alt="captured"/>
-        <div class="cap-card-foot">
-          <span>${title}</span>
-          <a class="cap-dl" href="${url}" download="${fileName}">تحميل</a>
-        </div>
-      `;
-    } else {
-      div.innerHTML = `
-        <video src="${url}" controls playsinline></video>
-        <div class="cap-card-foot">
-          <span>${title}</span>
-          <a class="cap-dl" href="${url}" download="${fileName}">تحميل</a>
-        </div>
-      `;
-    }
+    div.innerHTML = (type === 'photo'
+      ? `<img src="${url}" alt="captured"/>`
+      : `<video src="${url}" controls playsinline></video>`) +
+      `<div class="cap-card-foot"><span>${title}</span><a class="cap-dl" href="${url}" download="${fileName}">تحميل</a></div>`;
     grid.prepend(div);
   }
 
@@ -1095,7 +1247,7 @@
     capTotal = 0;
     document.getElementById('capCount').textContent = '0';
     document.getElementById('capturedGrid').innerHTML = `
-      <div id="emptyCapHint" style="grid-column:1/-1;color:#8888A4;font-size:12px;padding:8px 0;">
+      <div id="emptyCapHint" style="grid-column:1/-1;color:#9A94C4;font-size:12px;padding:8px 0;">
         تم مسح الاستوديو. التقط صورة أو سجّل فيديو جديداً بالأعلى!
       </div>
     `;

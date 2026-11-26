@@ -3,6 +3,7 @@ package com.shadowtv.app.ui
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.shadowtv.app.R
 import com.shadowtv.app.databinding.ItemDeviceBinding
@@ -44,6 +45,7 @@ class DeviceAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(device: TvDevice, isConnected: Boolean) {
+            val ctx = binding.root.context
             binding.tvDeviceName.text = device.name
             binding.tvDeviceIp.text = "[${device.ipAddress}]"
             binding.tvDeviceConnectedBadge.visibility = if (isConnected) View.VISIBLE else View.GONE
@@ -51,9 +53,15 @@ class DeviceAdapter(
             if (isConnected) {
                 binding.btnConnectToggle.text = "قطع الاتصال"
                 binding.btnConnectToggle.setBackgroundResource(R.drawable.bg_pill_outline)
+                binding.btnConnectToggle.setTextColor(
+                    ContextCompat.getColor(ctx, R.color.text_primary)
+                )
             } else {
                 binding.btnConnectToggle.text = "اتصال"
-                binding.btnConnectToggle.setBackgroundResource(R.drawable.bg_pill_outline)
+                binding.btnConnectToggle.setBackgroundResource(R.drawable.bg_cta_gradient)
+                binding.btnConnectToggle.setTextColor(
+                    ContextCompat.getColor(ctx, R.color.white)
+                )
             }
 
             binding.btnConnectToggle.setOnClickListener {

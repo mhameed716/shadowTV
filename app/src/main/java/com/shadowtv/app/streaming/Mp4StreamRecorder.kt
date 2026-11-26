@@ -9,7 +9,7 @@ import java.io.File
 import java.nio.ByteBuffer
 
 /**
- * Thread-safe hardware H.264 -> MP4 recorder controlled from the Browser Interface (`LiveStreamServer`).
+ * Thread-safe hardware H.264 Video + AAC Audio -> MP4 recorder controlled from the Browser Interface.
  */
 class Mp4StreamRecorder(private val context: Context) {
 
@@ -24,16 +24,25 @@ class Mp4StreamRecorder(private val context: Context) {
     private val lock = Any()
 
     @Volatile
-    private var outputFormat: MediaFormat? = null
+    private var videoOutputFormat: MediaFormat? = null
 
     @Volatile
-    private var activeEncoder: MediaCodec? = null
+    private var audioOutputFormat: MediaFormat? = null
+
+    @Volatile
+    private var activeVideoEncoder: MediaCodec? = null
 
     private var muxer: MediaMuxer? = null
     private var videoTrackIndex: Int = -1
+    private var audioTrackIndex: Int = -1
     private var muxerStarted = false
     private var recordingRequested = false
-    private var firstFramePtsUs: Long = -1L
+
+    private var firstVideoPtsUs: Long = -1L
+    private var lastVideoPtsUs: Long = -1L
+    private var firstAudioPtsUs: Long = -1L
+    private var lastAudioPtsUs: Long = -1L
+
     private var recordingStartWallMs: Long = 0L
     private var currentTempFile: File? = null
 
@@ -46,12 +55,18 @@ class Mp4StreamRecorder(private val context: Context) {
         private set
 
     fun attachEncoder(encoder: MediaCodec) {
-        activeEncoder = encoder
+        activeVideoEncoder = encoder
     }
 
-    fun onOutputFormatChanged(format: MediaFormat) {
+    fun onVideoOutputFormatChanged(format: MediaFormat) {
         synchronized(lock) {
-            outputFormat = format
+            videoOutputFormat = format
+        }
+    }
+
+    fun onAudioOutputFormatChanged(format: MediaFormat) {
+        synchronized(lock) {
+            audioOutputFormat = format
         }
     }
 
@@ -68,7 +83,6 @@ class Mp4StreamRecorder(private val context: Context) {
             val recordingsDir = File(context.cacheDir, "browser_recordings")
             if (!recordingsDir.exists()) recordingsDir.mkdirs()
 
-            // Clean old temp files keeping only the latest 3
             recordingsDir.listFiles()
                 ?.sortedByDescending { it.lastModified() }
                 ?.drop(3)
@@ -77,45 +91,51 @@ class Mp4StreamRecorder(private val context: Context) {
             val ts = System.currentTimeMillis()
             val outFile = File(recordingsDir, "shadowTV_rec_$ts.mp4")
             currentTempFile = outFile
-            firstFramePtsUs = -1L
+            firstVideoPtsUs = -1L
+            lastVideoPtsUs = -1L
+            firstAudioPtsUs = -1L
+            lastAudioPtsUs = -1L
             videoTrackIndex = -1
+            audioTrackIndex = -1
             muxerStarted = false
             recordingStartWallMs = ts
             recordingRequested = true
         }
 
-        // Request immediate IDR Sync Frame so MP4 recording begins within <40ms
         try {
             val params = Bundle().apply {
                 putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0)
             }
-            activeEncoder?.setParameters(params)
+            activeVideoEncoder?.setParameters(params)
         } catch (_: Exception) {
         }
         return true
     }
 
-    fun onEncodedSample(encodedBytes: ByteArray, flags: Int, presentationTimeUs: Long) {
+    fun onEncodedVideoSample(encodedBytes: ByteArray, flags: Int, presentationTimeUs: Long) {
         synchronized(lock) {
             if (!recordingRequested) return
-            val isConfig = (flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) != 0
-            if (isConfig) return
+            if ((flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) != 0) return
 
             val isKeyFrame = (flags and MediaCodec.BUFFER_FLAG_KEY_FRAME) != 0
             if (!muxerStarted) {
                 if (!isKeyFrame) return
-                val fmt = outputFormat ?: activeEncoder?.outputFormat ?: return
+                val vFmt = videoOutputFormat ?: activeVideoEncoder?.outputFormat ?: return
                 val file = currentTempFile ?: return
                 try {
                     val newMuxer = MediaMuxer(
                         file.absolutePath,
                         MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4
                     )
-                    videoTrackIndex = newMuxer.addTrack(fmt)
+                    videoTrackIndex = newMuxer.addTrack(vFmt)
+                    audioOutputFormat?.let { aFmt ->
+                        audioTrackIndex = runCatching { newMuxer.addTrack(aFmt) }.getOrDefault(-1)
+                    }
                     newMuxer.start()
                     muxer = newMuxer
                     muxerStarted = true
-                    firstFramePtsUs = presentationTimeUs
+                    firstVideoPtsUs = presentationTimeUs
+                    lastVideoPtsUs = -1L
                 } catch (_: Exception) {
                     recordingRequested = false
                     return
@@ -126,12 +146,40 @@ class Mp4StreamRecorder(private val context: Context) {
             if (videoTrackIndex < 0) return
 
             try {
-                val normalizedPtsUs = (presentationTimeUs - firstFramePtsUs).coerceAtLeast(0L)
+                var normPts = (presentationTimeUs - firstVideoPtsUs).coerceAtLeast(0L)
+                if (normPts <= lastVideoPtsUs) normPts = lastVideoPtsUs + 1000L
+                lastVideoPtsUs = normPts
+
                 val byteBuf = ByteBuffer.wrap(encodedBytes)
                 val info = MediaCodec.BufferInfo().apply {
-                    set(0, encodedBytes.size, normalizedPtsUs, flags)
+                    set(0, encodedBytes.size, normPts, flags)
                 }
                 activeMuxer.writeSampleData(videoTrackIndex, byteBuf, info)
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    fun onEncodedAudioSample(encodedAac: ByteArray, flags: Int, presentationTimeUs: Long) {
+        synchronized(lock) {
+            if (!recordingRequested || !muxerStarted) return
+            if (audioTrackIndex < 0) return
+            if ((flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) != 0) return
+
+            val activeMuxer = muxer ?: return
+            try {
+                if (firstAudioPtsUs < 0L) {
+                    firstAudioPtsUs = presentationTimeUs
+                }
+                var normPts = (presentationTimeUs - firstAudioPtsUs).coerceAtLeast(0L)
+                if (normPts <= lastAudioPtsUs) normPts = lastAudioPtsUs + 500L
+                lastAudioPtsUs = normPts
+
+                val byteBuf = ByteBuffer.wrap(encodedAac)
+                val info = MediaCodec.BufferInfo().apply {
+                    set(0, encodedAac.size, normPts, flags)
+                }
+                activeMuxer.writeSampleData(audioTrackIndex, byteBuf, info)
             } catch (_: Exception) {
             }
         }
@@ -172,6 +220,7 @@ class Mp4StreamRecorder(private val context: Context) {
             muxer = null
             muxerStarted = false
             videoTrackIndex = -1
+            audioTrackIndex = -1
             currentTempFile = null
         }
 

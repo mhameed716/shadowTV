@@ -10,10 +10,17 @@
     android:paddingHorizontal="16dp"
     android:paddingVertical="14dp">
 
-    <ImageView
-        android:layout_width="28dp"
-        android:layout_height="28dp"
-        android:src="@drawable/ic_tv_outline" />
+    <FrameLayout
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="@drawable/bg_seg_unselected">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_tv_outline" />
+    </FrameLayout>
 
     <LinearLayout
         android:layout_width="0dp"
@@ -37,17 +44,20 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:textColor="@color/text_secondary"
-            android:textSize="13sp"
+            android:textSize="12.5sp"
             tools:text="[192.168.0.232]" />
 
         <TextView
             android:id="@+id/tvDeviceConnectedBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:text="متصل"
-            android:textColor="@color/purple_primary"
-            android:textSize="12sp"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_connected_pill"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="2dp"
+            android:text="🟢 متصل الآن"
+            android:textColor="@color/status_connected"
+            android:textSize="11sp"
             android:textStyle="bold"
             android:visibility="gone"
             tools:visibility="visible" />
@@ -56,13 +66,13 @@
     <TextView
         android:id="@+id/btnConnectToggle"
         android:layout_width="wrap_content"
-        android:layout_height="36dp"
-        android:background="@drawable/bg_pill_outline"
+        android:layout_height="38dp"
+        android:background="@drawable/bg_pill_filled"
         android:gravity="center"
-        android:minWidth="94dp"
+        android:minWidth="96dp"
         android:paddingHorizontal="16dp"
         android:text="اتصال"
-        android:textColor="@color/text_primary"
+        android:textColor="@color/white"
         android:textSize="13sp"
         android:textStyle="bold" />
 

@@ -10,6 +10,7 @@ import java.net.URL
 object DlnaController {
 
     private const val AV_TRANSPORT_SERVICE = "urn:schemas-upnp-org:service:AVTransport:1"
+    private const val RENDERING_CONTROL_SERVICE = "urn:schemas-upnp-org:service:RenderingControl:1"
 
     data class DlnaResult(
         val success: Boolean,
@@ -27,34 +28,35 @@ object DlnaController {
             }
 
             // 1. Stop any existing DLNA transport session cleanly
-            sendSoapAction(controlUrl, "Stop", buildStopBody())
+            sendSoapAction(controlUrl, AV_TRANSPORT_SERVICE, "Stop", buildStopBody())
             delay(250)
 
-            // 2. Try SetAVTransportURI with DLNA MPEG-TS live streaming DIDL-Lite metadata
+            // 2. SetAVTransportURI with DLNA MPEG-TS (H.264 + AAC) live streaming metadata
             val didlMp2t = buildDidlLiteMetadata(
                 streamTsUrl,
                 "http-get:*:video/mp2t:DLNA.ORG_OP=00;DLNA.ORG_CI=1;DLNA.ORG_FLAGS=01700000000000000000000000000000"
             )
             var setUriOk = sendSoapAction(
                 controlUrl,
+                AV_TRANSPORT_SERVICE,
                 "SetAVTransportURI",
                 buildSetUriBody(streamTsUrl, didlMp2t)
             )
 
-            // Fallback 1: video/mpeg MIME type for older DLNA TVs
             if (!setUriOk) {
                 val didlMpeg = buildDidlLiteMetadata(streamTsUrl, "http-get:*:video/mpeg:*")
                 setUriOk = sendSoapAction(
                     controlUrl,
+                    AV_TRANSPORT_SERVICE,
                     "SetAVTransportURI",
                     buildSetUriBody(streamTsUrl, didlMpeg)
                 )
             }
 
-            // Fallback 2: Empty CurrentURIMetaData (some Tubio / Android renderers prefer empty metadata)
             if (!setUriOk) {
                 setUriOk = sendSoapAction(
                     controlUrl,
+                    AV_TRANSPORT_SERVICE,
                     "SetAVTransportURI",
                     buildSetUriBody(streamTsUrl, "")
                 )
@@ -63,33 +65,75 @@ object DlnaController {
             if (!setUriOk) {
                 return@withContext DlnaResult(
                     success = false,
-                    message = "تعذر إرسال رابط البث عبر DLNA إلى ${device.name}، يمكنك فتح البث عبر المتصفح أيضاً"
+                    message = "تعذر إرسال البث عبر DLNA إلى ${device.name}، متاح عبر المتصفح أيضاً"
                 )
             }
 
             delay(200)
 
-            // 3. Send Play action
-            val playOk = sendSoapAction(controlUrl, "Play", buildPlayBody())
+            val playOk = sendSoapAction(controlUrl, AV_TRANSPORT_SERVICE, "Play", buildPlayBody())
             if (playOk) {
                 DlnaResult(
                     success = true,
-                    message = "جاري عرض شاشة الهاتف كاملة على ${device.name}"
+                    message = "جاري عرض الشاشة والصوت على ${device.name}"
                 )
             } else {
                 DlnaResult(
                     success = false,
-                    message = "تم إرسال البث إلى ${device.name} وبانتظار التشغيل على الشاشة"
+                    message = "تم إرسال البث إلى ${device.name} وبانتظار التشغيل"
                 )
             }
         }
 
     suspend fun stopStreamOnTv(device: TvDevice?) = withContext(Dispatchers.IO) {
         val controlUrl = device?.avTransportControlUrl ?: return@withContext
-        sendSoapAction(controlUrl, "Stop", buildStopBody())
+        sendSoapAction(controlUrl, AV_TRANSPORT_SERVICE, "Stop", buildStopBody())
     }
 
-    private fun sendSoapAction(controlUrl: String, actionName: String, innerBodyXml: String): Boolean {
+    /**
+     * التحكم بمستوى صوت التلفزيون مباشرة عبر بروتوكول DLNA RenderingControl
+     */
+    suspend fun setTvVolume(device: TvDevice?, desiredVolume: Int): Boolean =
+        withContext(Dispatchers.IO) {
+            val rcUrl = device?.renderingControlUrl ?: return@withContext false
+            val vol = desiredVolume.coerceIn(0, 100)
+            val body = """<u:SetVolume xmlns:u="$RENDERING_CONTROL_SERVICE">
+      <InstanceID>0</InstanceID>
+      <Channel>Master</Channel>
+      <DesiredVolume>$vol</DesiredVolume>
+    </u:SetVolume>"""
+            val ok = sendSoapAction(rcUrl, RENDERING_CONTROL_SERVICE, "SetVolume", body)
+            if (ok) {
+                CastSessionManager.updateTvVolumeState(vol, muted = (vol == 0))
+            }
+            ok
+        }
+
+    /**
+     * كتم أو إلغاء كتم صوت شاشة التلفزيون عبر DLNA RenderingControl
+     */
+    suspend fun setTvMute(device: TvDevice?, mute: Boolean): Boolean =
+        withContext(Dispatchers.IO) {
+            val rcUrl = device?.renderingControlUrl ?: return@withContext false
+            val muteVal = if (mute) 1 else 0
+            val body = """<u:SetMute xmlns:u="$RENDERING_CONTROL_SERVICE">
+      <InstanceID>0</InstanceID>
+      <Channel>Master</Channel>
+      <DesiredMute>$muteVal</DesiredMute>
+    </u:SetMute>"""
+            val ok = sendSoapAction(rcUrl, RENDERING_CONTROL_SERVICE, "SetMute", body)
+            if (ok) {
+                CastSessionManager.updateTvVolumeState(CastSessionManager.tvVolume.value, muted = mute)
+            }
+            ok
+        }
+
+    private fun sendSoapAction(
+        controlUrl: String,
+        serviceType: String,
+        actionName: String,
+        innerBodyXml: String
+    ): Boolean {
         val envelope = """<?xml version="1.0" encoding="utf-8"?>
 <s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">
   <s:Body>
@@ -101,11 +145,11 @@ object DlnaController {
             val payload = envelope.toByteArray(Charsets.UTF_8)
             val conn = (URL(controlUrl).openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
-                connectTimeout = 3000
-                readTimeout = 4000
+                connectTimeout = 2800
+                readTimeout = 3500
                 doOutput = true
                 setRequestProperty("Content-Type", "text/xml; charset=\"utf-8\"")
-                setRequestProperty("SOAPAction", "\"$AV_TRANSPORT_SERVICE#$actionName\"")
+                setRequestProperty("SOAPAction", "\"$serviceType#$actionName\"")
                 setRequestProperty("Connection", "close")
                 setFixedLengthStreamingMode(payload.size)
             }
@@ -148,7 +192,7 @@ object DlnaController {
         val escapedUrl = xmlEscape(streamUrl)
         return """<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/">
   <item id="shadowtv-live" parentID="0" restricted="1">
-    <dc:title>shadowTV Live Screen</dc:title>
+    <dc:title>shadowTV Live Screen + Audio</dc:title>
     <upnp:class>object.item.videoItem</upnp:class>
     <res protocolInfo="$protocolInfo">$escapedUrl</res>
   </item>
