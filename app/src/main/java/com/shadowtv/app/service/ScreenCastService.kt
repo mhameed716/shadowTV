@@ -29,6 +29,7 @@ import com.shadowtv.app.dlna.DlnaController
 import com.shadowtv.app.dlna.DlnaDiscoveryManager
 import com.shadowtv.app.dlna.NetworkUtils
 import com.shadowtv.app.streaming.LiveStreamServer
+import com.shadowtv.app.streaming.Mp4StreamRecorder
 import com.shadowtv.app.streaming.MpegTsMuxer
 import com.shadowtv.app.ui.AppsActivity
 import kotlinx.coroutines.CoroutineScope
@@ -60,6 +61,7 @@ class ScreenCastService : Service() {
     private var encoder: MediaCodec? = null
     private var inputSurface: Surface? = null
     private var streamServer: LiveStreamServer? = null
+    private var mp4Recorder: Mp4StreamRecorder? = null
 
     @Volatile
     private var encodingActive = false
@@ -124,12 +126,14 @@ class ScreenCastService : Service() {
             return
         }
 
-        val server = LiveStreamServer(HTTP_STREAM_PORT)
+        val recorder = Mp4StreamRecorder(applicationContext)
+        val server = LiveStreamServer(HTTP_STREAM_PORT, applicationContext, recorder)
         if (!server.start()) {
             CastSessionManager.updateCastingState(false, "تعذر تشغيل خادم البث المحلي")
             stopSelf()
             return
         }
+        mp4Recorder = recorder
         streamServer = server
 
         try {
@@ -140,7 +144,6 @@ class ScreenCastService : Service() {
                 stopSelf()
                 return
             }
-            // Required BEFORE createVirtualDisplay on Android 14+ (API 34)
             projection.registerCallback(projectionCallback, Handler(Looper.getMainLooper()))
             mediaProjection = projection
 
@@ -155,6 +158,7 @@ class ScreenCastService : Service() {
             val codec = createConfiguredAvcEncoder(width, height)
             val surface = codec.createInputSurface()
             codec.start()
+            recorder.attachEncoder(codec)
 
             encoder = codec
             inputSurface = surface
@@ -171,31 +175,27 @@ class ScreenCastService : Service() {
             )
 
             encodingActive = true
-            startEncoderDrainLoop(codec, server)
+            startEncoderDrainLoop(codec, server, recorder)
 
             val tsUrl = "http://$localIp:$HTTP_STREAM_PORT/live.ts"
             val webUrl = "http://$localIp:$HTTP_STREAM_PORT"
 
             CastSessionManager.updateCastingState(
                 casting = true,
-                message = "جاري بث الشاشة مباشرة ($webUrl)",
+                message = "جاري البث المباشر • واجهة المتصفح: $webUrl",
                 webUrl = webUrl
             )
-            updateNotification("البث نشط الآن • $webUrl")
+            updateNotification("البث نشط • واجهة المتصفح: $webUrl")
 
-            // Launch requested app if the user clicked an app in Screen 2
             CastSessionManager.pendingPackageToLaunch?.let { pkg ->
                 CastSessionManager.pendingPackageToLaunch = null
                 launchExternalApp(pkg)
             }
 
-            // Push live stream to connected DLNA TV (e.g., TUBIO [192.168.0.232])
             serviceScope.launch {
-                // Brief wait so at least 1 IDR keyframe is buffered and ready when TV connects
                 delay(450)
                 var targetDevice = CastSessionManager.connectedDevice.value
                 if (targetDevice != null) {
-                    // If added manually without controlUrl yet, try probing UPnP once more
                     if (targetDevice.avTransportControlUrl == null) {
                         targetDevice = DlnaDiscoveryManager(this@ScreenCastService)
                             .probeDeviceByIp(targetDevice.ipAddress, targetDevice.name)
@@ -232,7 +232,6 @@ class ScreenCastService : Service() {
                 setInteger(MediaFormat.KEY_BIT_RATE, 2_600_000)
                 setInteger(MediaFormat.KEY_FRAME_RATE, 25)
                 setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
-                // Repeat frame every 100ms when screen is static so DLNA TV buffer never stalls
                 setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, 100_000L)
             }
         }
@@ -256,7 +255,11 @@ class ScreenCastService : Service() {
         return codec
     }
 
-    private fun startEncoderDrainLoop(codec: MediaCodec, server: LiveStreamServer) {
+    private fun startEncoderDrainLoop(
+        codec: MediaCodec,
+        server: LiveStreamServer,
+        recorder: Mp4StreamRecorder
+    ) {
         val muxer = MpegTsMuxer()
         encoderThread = thread(name = "shadowTV-avc-mux", isDaemon = true) {
             val bufferInfo = MediaCodec.BufferInfo()
@@ -265,7 +268,9 @@ class ScreenCastService : Service() {
             while (encodingActive) {
                 try {
                     val outIndex = codec.dequeueOutputBuffer(bufferInfo, 40_000L)
-                    if (outIndex >= 0) {
+                    if (outIndex == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                        recorder.onOutputFormatChanged(codec.outputFormat)
+                    } else if (outIndex >= 0) {
                         val outBuf: ByteBuffer? = codec.getOutputBuffer(outIndex)
                         if (outBuf != null && bufferInfo.size > 0) {
                             outBuf.position(bufferInfo.offset)
@@ -283,6 +288,11 @@ class ScreenCastService : Service() {
                                 val relPtsUs = (bufferInfo.presentationTimeUs - basePtsUs)
                                     .coerceAtLeast(0L)
                                 val isKey = (bufferInfo.flags and MediaCodec.BUFFER_FLAG_KEY_FRAME) != 0
+
+                                // Feed browser MP4 recorder if recording is active
+                                recorder.onEncodedSample(bytes, bufferInfo.flags, relPtsUs)
+
+                                // Feed DLNA / HLS MPEG-TS live stream
                                 val tsChunk = muxer.muxAccessUnit(bytes, relPtsUs, isKey)
                                 server.pushTsPacketChunk(tsChunk, relPtsUs, isKey)
                             }
@@ -314,6 +324,13 @@ class ScreenCastService : Service() {
         } catch (_: Exception) {
         }
         encoderThread = null
+
+        // Finalize any in-progress browser MP4 video recording cleanly
+        try {
+            mp4Recorder?.stopRecording()
+        } catch (_: Exception) {
+        }
+        mp4Recorder = null
 
         try {
             virtualDisplay?.release()

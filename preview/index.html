@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>shadowTV — معاينة تطبيق بث شاشة الهاتف</title>
+  <title>shadowTV — معاينة تطبيق بث الشاشة وواجهة المتصفح</title>
   <style>
     :root {
       --purple: #5C4DB1;
@@ -25,14 +25,14 @@
       padding: 16px 12px 40px;
     }
     .page-wrap {
-      max-width: 980px;
+      max-width: 1040px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: 1fr;
       gap: 20px;
       align-items: start;
     }
-    @media (min-width: 840px) {
+    @media (min-width: 880px) {
       .page-wrap {
         grid-template-columns: 400px 1fr;
       }
@@ -41,7 +41,7 @@
     /* Top Switcher */
     .mode-tabs {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       background: #fff;
       padding: 6px;
       border-radius: 16px;
@@ -53,9 +53,9 @@
       flex: 1;
       border: none;
       background: transparent;
-      padding: 10px 8px;
+      padding: 10px 6px;
       border-radius: 12px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--muted);
       cursor: pointer;
@@ -229,6 +229,18 @@
       border-radius: 16px;
       padding: 13px;
     }
+    .browser-url-chip {
+      margin-top: 8px;
+      background: #fff;
+      border: 1px solid #D5CDF7;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--purple);
+      text-align: center;
+      cursor: pointer;
+    }
     .search-box {
       background: #fff;
       border: 1px solid var(--border);
@@ -354,51 +366,173 @@
       cursor: pointer;
     }
 
-    /* Right Side: Simulated TV + APK Download Guide */
+    /* Browser Interface Studio (واجهة المتصفح: بث + تسجيل فيديو + التقاط صور) */
     .side-col {
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
-    .tv-simulator {
-      background: #111119;
-      border: 8px solid #2A2A38;
+    .browser-window {
+      background: #0D0D16;
+      border: 2px solid #2C2C40;
       border-radius: 20px;
-      padding: 18px;
+      overflow: hidden;
       color: #fff;
-      min-height: 270px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.22);
+      position: relative;
+    }
+    .browser-chrome {
+      background: #1B1B2B;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .url-bar {
+      background: #10101A;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 12px;
+      color: #B9B9D2;
+      direction: ltr;
+      flex: 1;
+      text-align: center;
+    }
+    .browser-stage {
+      position: relative;
+      background: #06060C;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.18);
-    }
-    .tv-top {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: 12px;
-      color: #B4B4C8;
+      padding: 14px;
     }
-    .live-dot {
+    #liveCanvas {
+      width: 100%;
+      max-width: 520px;
+      height: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: #000;
+    }
+    #browserFlash {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease-out;
+      z-index: 15;
+    }
+    .rec-floating {
+      position: absolute;
+      top: 24px;
+      left: 24px;
+      background: #E53935;
+      color: #fff;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 4px 14px rgba(229,57,53,0.5);
+      z-index: 12;
+    }
+    .rec-floating.active { display: inline-flex; }
+    .blink-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #fff;
+      animation: blinkAnim 1s infinite;
+    }
+    @keyframes blinkAnim { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+    .browser-controls {
+      background: #161625;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .b-btn {
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
+      transition: 0.16s;
+    }
+    .b-btn:hover { background: rgba(255,255,255,0.16); }
+    .b-btn.photo { background: var(--purple); border-color: #796AD6; }
+    .b-btn.rec { background: rgba(229,57,53,0.2); border-color: #E53935; color: #FF8A80; }
+    .b-btn.rec.recording { background: #E53935; color: #fff; }
+
+    .browser-toast {
+      background: rgba(92,77,177,0.24);
+      border-top: 1px solid rgba(120,104,214,0.35);
+      color: #E8E4FF;
+      font-size: 12px;
       font-weight: 700;
-      font-size: 11.5px;
-      background: rgba(255,255,255,0.08);
-    }
-    .live-dot.streaming {
-      background: rgba(229, 57, 53, 0.22);
-      color: #FF8A80;
-    }
-    .tv-center {
       text-align: center;
-      padding: 26px 10px;
+      padding: 8px 12px;
+      display: none;
     }
-    .tv-center h3 { font-size: 19px; margin-bottom: 8px; }
-    .tv-center p { font-size: 13px; color: #A6A6BC; line-height: 1.6; }
+
+    /* Captured Media Gallery inside Browser View */
+    .captured-gallery {
+      background: #12121E;
+      padding: 12px 14px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .captured-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .cap-card {
+      background: #1D1D30;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 11px;
+    }
+    .cap-card img, .cap-card video {
+      width: 100%;
+      height: 96px;
+      object-fit: cover;
+      background: #000;
+      display: block;
+    }
+    .cap-card-foot {
+      padding: 7px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .cap-dl {
+      background: var(--purple);
+      color: #fff;
+      text-decoration: none;
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
 
     .info-panel {
       background: #fff;
@@ -431,11 +565,12 @@
 <body>
 
 <div class="page-wrap">
-  <!-- عمود معاينة الهاتف التفاعلية -->
-  <div>
+  <!-- عمود الهاتف: الواجهة الأولى + الواجهة الثانية + المنبثقة -->
+  <div id="phoneColumn">
     <div class="mode-tabs">
       <button class="mode-tab active" id="tabScreen1" onclick="switchScreen(1)">1. واجهة الاتصال</button>
-      <button class="mode-tab" id="tabScreen2" onclick="switchScreen(2)">2. واجهة التطبيقات + المنبثقة</button>
+      <button class="mode-tab" id="tabScreen2" onclick="switchScreen(2)">2. التطبيقات + المنبثقة</button>
+      <button class="mode-tab" id="tabBrowserFocus" onclick="scrollToBrowser()">🌐 واجهة المتصفح</button>
     </div>
 
     <div class="phone-frame">
@@ -444,7 +579,7 @@
         <span>Wi-Fi • 85% 🔋</span>
       </div>
 
-      <!-- الواجهة الأولى: واجهة الاتصال -->
+      <!-- الواجهة الأولى -->
       <div id="screen1" style="display:flex;flex-direction:column;flex:1;">
         <div class="app-bar">
           <span class="app-bar-title">المطابقة الذكية</span>
@@ -462,7 +597,7 @@
               </div>
             </div>
             <p class="hint-text">
-              عند توصيل الشاشة يتوفر بث شاشة الهاتف كاملة عبر Wi-Fi / DLNA مع تشغيل جميع تطبيقات الهاتف مباشرة.
+              يدعم البث المباشر لشاشة الهاتف كاملة على التلفزيون بالإضافة إلى واجهة متصفح متكاملة لتسجيل الفيديو والتقاط الصور.
             </p>
             <button class="btn-primary" onclick="switchScreen(2, true)">
               الانتقال إلى واجهة جميع التطبيقات وبث الشاشة
@@ -485,7 +620,7 @@
         </div>
       </div>
 
-      <!-- الواجهة الثانية: جميع التطبيقات + الواجهة المنبثقة -->
+      <!-- الواجهة الثانية -->
       <div id="screen2" class="hidden" style="display:flex;flex-direction:column;flex:1;">
         <div class="app-bar">
           <div class="row" style="gap:6px;">
@@ -513,6 +648,9 @@
             <button class="btn-primary" id="btnMainCastFull" onclick="startFullScreenCast()">
               اعرض الشاشة حق الهاتف كاملة على الشاشة
             </button>
+            <div id="browserChip" class="browser-url-chip hidden" onclick="scrollToBrowser()">
+              🌐 واجهة المتصفح (تسجيل فيديو + صور): http://192.168.0.105:8765
+            </div>
           </div>
 
           <div class="search-box">
@@ -523,14 +661,14 @@
           <div class="apps-grid" id="appsGrid"></div>
         </div>
 
-        <!-- الواجهة المنبثقة في الواجهة الثانية -->
+        <!-- الواجهة المنبثقة -->
         <div id="castPopup" class="popup-backdrop">
           <div class="popup-card">
             <div class="popup-icon">📲</div>
             <div class="popup-title">اعرض الشاشة حق الهاتف كاملة على الشاشة</div>
             <div class="popup-badge" id="popupDeviceBadge">الشاشة المتصلة: TUBIO [192.168.0.232]</div>
             <p class="popup-desc">
-              اضغط على الزر بالأسفل لبدء بث شاشة هاتفك بالكامل مباشرة إلى التلفزيون، ويمكنك بعدها فتح أي تطبيق ليظهر فوراً على الشاشة الكبيرة.
+              اضغط على الزر بالأسفل لبدء بث شاشة هاتفك بالكامل مباشرة إلى التلفزيون وواجهة المتصفح، ويمكنك بعدها فتح أي تطبيق ليظهر فوراً.
             </p>
             <button class="btn-primary" style="margin-top:16px;" onclick="startFullScreenCast()">
               اعرض الشاشة حق الهاتف كاملة على الشاشة
@@ -544,33 +682,62 @@
     </div>
   </div>
 
-  <!-- العمود الجانبي: محاكاة شاشة التلفزيون + شرح التطبيق الحقيقي -->
-  <div class="side-col">
-    <div class="tv-simulator">
-      <div class="tv-top">
-        <span id="tvModelLabel">📺 شاشة التلفزيون: TUBIO [192.168.0.232]</span>
-        <span class="live-dot" id="tvLiveBadge">⚪ بانتظار بدء البث</span>
+  <!-- العمود الجانبي: واجهة المتصفح مع تسجيل الفيديو والتقاط الصور الحقيقي -->
+  <div class="side-col" id="browserSection">
+    <div class="browser-window">
+      <div class="browser-chrome">
+        <span style="font-size:12.5px;font-weight:800;color:#fff;">🌐 واجهة المتصفح</span>
+        <div class="url-bar">http://192.168.0.105:8765</div>
+        <span id="tvLiveBadge" style="font-size:11.5px;color:#A5A5C0;font-weight:700;">⚪ جاهز</span>
       </div>
-      <div class="tv-center" id="tvScreenContent">
-        <h3>شاشة التلفزيون جاهزة للاستقبال</h3>
-        <p>قم بالضغط على «اعرض الشاشة حق الهاتف كاملة على الشاشة» في الواجهة المنبثقة أو اختر أي تطبيق من الواجهة الثانية لتجربة البث.</p>
+
+      <div class="browser-stage">
+        <div id="browserFlash"></div>
+        <div id="browserRecBadge" class="rec-floating">
+          <span class="blink-dot"></span>
+          <span>جاري التسجيل</span>
+          <span id="browserRecTimer">00:00</span>
+        </div>
+        <canvas id="liveCanvas" width="640" height="360"></canvas>
       </div>
-      <div style="font-size:11px;color:#777790;display:flex;justify-content:space-between;direction:ltr;">
-        <span>DLNA AVTransport • MPEG-TS H.264</span>
-        <span>http://192.168.0.x:8765/live.ts</span>
+
+      <div id="browserToast" class="browser-toast"></div>
+
+      <!-- أزرار واجهة المتصفح: التقاط الصور + تسجيل الفيديو -->
+      <div class="browser-controls">
+        <button class="b-btn photo" onclick="captureBrowserPhoto()">
+          📸 التقاط صورة
+        </button>
+        <button id="btnBrowserRecord" class="b-btn rec" onclick="toggleBrowserVideoRecord()">
+          🔴 تسجيل فيديو
+        </button>
+        <button class="b-btn" onclick="clearGallery()">
+          🗑️ مسح الاستوديو (<span id="capCount">0</span>)
+        </button>
+      </div>
+
+      <!-- استوديو الصور والفيديوهات الملتقطة في المتصفح -->
+      <div class="captured-gallery">
+        <div style="font-size:12.5px;font-weight:700;color:#CFCFE6;">
+          🖼️ الصور والفيديوهات الملتقطة من واجهة المتصفح:
+        </div>
+        <div id="capturedGrid" class="captured-grid">
+          <div id="emptyCapHint" style="grid-column:1/-1;color:#8888A4;font-size:12px;padding:8px 0;">
+            جرّب الضغط على «📸 التقاط صورة» أو «🔴 تسجيل فيديو» بالأعلى لالتقاط صور وفيديوهات حقيقية قابلة للتحميل!
+          </div>
+        </div>
       </div>
     </div>
 
     <div class="info-panel">
-      <h2>تم بناء تطبيق الأندرويد الحقيقي (shadowTV) بالكامل!</h2>
+      <h2>تمت إضافة تسجيل الفيديو والتقاط الصور في واجهة المتصفح!</h2>
       <ul class="steps">
-        <li><strong>الواجهة الأولى (ConnectionActivity):</strong> تكتشف شاشة <code>TUBIO [192.168.0.232]</code> وجميع شاشات DLNA/UPnP على نفس شبكة الـ Wi-Fi تلقائياً، مع دعم إدخال عنوان IP يدوياً وحفظ آخر شاشة متصلة.</li>
-        <li><strong>الواجهة الثانية (AppsActivity):</strong> تعرض <strong>جميع التطبيقات المثبتة</strong> على الهاتف مع البحث الفوري، وعند اختيار أي تطبيق يبدأ البث المباشر للشاشة ويفتح التطبيق فوراً.</li>
-        <li><strong>الواجهة المنبثقة التلقائية:</strong> تظهر فور الدخول للواجهة الثانية بعنوان <strong>«اعرض الشاشة حق الهاتف كاملة على الشاشة»</strong> مع بقاء زر دائم للوصول إليها في أي وقت.</li>
-        <li><strong>بث حقيقي لشاشات DLNA / TUBIO:</strong> يستخدم التطبيق <code>MediaProjection</code> + ترميز عتادي <code>H.264 MediaCodec</code> عبر بث <code>MPEG-TS</code> مباشر يرسل تلقائياً إلى التلفزيون عبر بروتوكول UPnP AVTransport (الميزة غير المتوفرة في تطبيق الهاتف الافتراضي!).</li>
+        <li><strong>📸 خاصية التقاط الصور:</strong> في واجهة المتصفح (<code>http://&lt;phone-ip&gt;:8765</code>) بضغطة واحدة على <strong>«التقاط صورة»</strong> يتم التقاط إطار الشاشة بدقته الكاملة وتنزيله بصيغة <code>PNG</code> فوراً في المتصفح مع حفظ نسخة تلقائية في معرض الهاتف (<code>Pictures/shadowTV</code>).</li>
+        <li><strong>🔴 خاصية تسجيل الفيديو (MP4):</strong> بالضغط على <strong>«تسجيل فيديو»</strong> يظهر عداد التسجيل المباشر، ويقوم الهاتف بدمج البث العتادي <code>H.264</code> في ملف فيديو <strong><code>MP4</code></strong> حقيقي يحفظ في استوديو الهاتف (<code>Movies/shadowTV</code>) وينزل مباشرة في المتصفح فور إيقاف التسجيل!</li>
+        <li><strong>🖼️ استوديو مدمج في المتصفح:</strong> يعرض كل الصور والفيديوهات التي التقطتها أثناء الجلسة لمعاينتها أو إعادة تحميلها في أي وقت.</li>
       </ul>
       <a href="https://github.com/mhameed716/shadowTV/actions" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:14px;" class="btn-primary">
-        ⬇️ فتح صفحة تحميل ملف APK الجاهز (GitHub Actions)
+        ⬇️ فتح صفحة تحميل ملف APK المحدّث (GitHub Actions)
       </a>
     </div>
   </div>
@@ -631,7 +798,6 @@
       s1Conn.textContent = `متصل بـ: ${connectedDevice.name} [${connectedDevice.ip}]`;
       document.getElementById('s2TargetTv').textContent = `الشاشة: ${connectedDevice.name} [${connectedDevice.ip}]`;
       document.getElementById('popupDeviceBadge').textContent = `الشاشة المتصلة: ${connectedDevice.name} [${connectedDevice.ip}]`;
-      document.getElementById('tvModelLabel').textContent = `📺 شاشة التلفزيون: ${connectedDevice.name} [${connectedDevice.ip}]`;
     } else {
       s1Conn.classList.add('hidden');
       document.getElementById('s2TargetTv').textContent = 'لم يتم تحديد شاشة بعد';
@@ -674,11 +840,17 @@
   function switchScreen(num, autoOpenPopup = false) {
     document.getElementById('tabScreen1').classList.toggle('active', num === 1);
     document.getElementById('tabScreen2').classList.toggle('active', num === 2);
+    document.getElementById('tabBrowserFocus').classList.remove('active');
     document.getElementById('screen1').classList.toggle('hidden', num !== 1);
     document.getElementById('screen2').classList.toggle('hidden', num !== 2);
     if (num === 2 && (autoOpenPopup || !isCasting)) {
       openPopup();
     }
+  }
+
+  function scrollToBrowser() {
+    document.getElementById('tabBrowserFocus').classList.add('active');
+    document.getElementById('browserSection').scrollIntoView({ behavior: 'smooth' });
   }
 
   function openPopup() {
@@ -694,6 +866,7 @@
     isCasting = true;
     activeApp = appObj;
     document.getElementById('btnStopCast').classList.remove('hidden');
+    document.getElementById('browserChip').classList.remove('hidden');
     document.getElementById('s2CastState').textContent = appObj
       ? `جاري بث الشاشة وتشغيل «${appObj.name}» الآن`
       : 'جاري بث شاشة الهاتف كاملة مباشرة الآن 🔴';
@@ -701,49 +874,30 @@
     document.getElementById('btnMainCastFull').onclick = openPopup;
 
     const badge = document.getElementById('tvLiveBadge');
-    badge.className = 'live-dot streaming';
-    badge.textContent = '🔴 بث مباشر للشاشة الكاملة';
-
-    const tvContent = document.getElementById('tvScreenContent');
-    if (appObj) {
-      tvContent.innerHTML = `
-        <div style="font-size:44px;margin-bottom:10px;">${appObj.icon}</div>
-        <h3>يُعرض الآن على التلفزيون: ${appObj.name}</h3>
-        <p>يتم بث شاشة الهاتف كاملة بالصورة الحية إلى ${connectedDevice ? connectedDevice.name : 'التلفزيون'} أثناء تشغيل تطبيق ${appObj.name}.</p>
-      `;
-    } else {
-      tvContent.innerHTML = `
-        <div style="font-size:42px;margin-bottom:10px;">📱 ➔ 📺</div>
-        <h3>شاشة الهاتف الكاملة معروضة الآن على التلفزيون!</h3>
-        <p>كل ما يظهر على شاشة هاتفك أو أي تطبيق تضغط عليه في القائمة يظهر مباشرة على شاشة ${connectedDevice ? connectedDevice.name : 'التلفزيون'}.</p>
-      `;
-    }
+    badge.style.color = '#4ADE80';
+    badge.textContent = '🟢 بث مباشر نشط';
   }
 
   function stopCasting() {
     isCasting = false;
     activeApp = null;
     document.getElementById('btnStopCast').classList.add('hidden');
+    document.getElementById('browserChip').classList.add('hidden');
     document.getElementById('s2CastState').textContent = 'جاهز لعرض شاشة الهاتف كاملة';
     const btn = document.getElementById('btnMainCastFull');
     btn.textContent = 'اعرض الشاشة حق الهاتف كاملة على الشاشة';
     btn.onclick = () => startFullScreenCast();
 
     const badge = document.getElementById('tvLiveBadge');
-    badge.className = 'live-dot';
-    badge.textContent = '⚪ تم إيقاف البث';
-
-    document.getElementById('tvScreenContent').innerHTML = `
-      <h3>شاشة التلفزيون جاهزة للاستقبال</h3>
-      <p>قم بالضغط على «اعرض الشاشة حق الهاتف كاملة على الشاشة» أو اختر أي تطبيق لبدء البث من جديد.</p>
-    `;
+    badge.style.color = '#A5A5C0';
+    badge.textContent = '⚪ متوقف';
   }
 
   function renderApps() {
     const q = document.getElementById('searchInput').value.trim().toLowerCase();
     const filtered = sampleApps.filter(a => a.name.toLowerCase().includes(q));
     document.getElementById('appCountLabel').textContent = `جميع تطبيقات الهاتف (${filtered.length} تطبيق)`;
-    document.getElementById('appsGrid').innerHTML = filtered.map((a, i) => `
+    document.getElementById('appsGrid').innerHTML = filtered.map((a) => `
       <div class="app-tile" onclick='launchApp(${JSON.stringify(a)})'>
         <div class="app-icon" style="background:${a.bg};">${a.icon}</div>
         <div class="app-label">${a.name}</div>
@@ -753,6 +907,198 @@
 
   function launchApp(appObj) {
     startFullScreenCast(appObj);
+  }
+
+  // ===== محرك الرسم الحي لواجهة المتصفح (لتجربة تسجيل الفيديو والتقاط الصور فعلياً!) =====
+  const canvas = document.getElementById('liveCanvas');
+  const ctx = canvas.getContext('2d');
+  let tick = 0;
+
+  function drawBrowserStageFrame() {
+    tick++;
+    const w = canvas.width;
+    const h = canvas.height;
+
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    if (isCasting && activeApp) {
+      grad.addColorStop(0, '#1B1438');
+      grad.addColorStop(1, '#0F1E3A');
+    } else if (isCasting) {
+      grad.addColorStop(0, '#221A4C');
+      grad.addColorStop(1, '#101022');
+    } else {
+      grad.addColorStop(0, '#12121D');
+      grad.addColorStop(1, '#090910');
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // موجة متحركة لإظهار حركة الفيديو المسجل بوضوح
+    ctx.strokeStyle = isCasting ? 'rgba(116, 100, 212, 0.35)' : 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = 0; x <= w; x += 12) {
+      const y = h - 42 + Math.sin((x + tick * 4) * 0.025) * 14;
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // إطار شاشة الهاتف المعروضة داخل التلفزيون/المتصفح
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.fillRect(195, 24, 250, 312);
+    ctx.strokeStyle = isCasting ? '#7868D6' : '#3A3A52';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(195, 24, 250, 312);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center';
+
+    const nowTime = new Date().toLocaleTimeString('ar-YE');
+    ctx.font = 'bold 13px system-ui, sans-serif';
+    ctx.fillStyle = '#B8B8D4';
+    ctx.fillText('shadowTV • ' + nowTime, w / 2, 50);
+
+    if (isCasting && activeApp) {
+      ctx.font = '46px system-ui, sans-serif';
+      ctx.fillText(activeApp.icon, w / 2, 145);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 20px system-ui, sans-serif';
+      ctx.fillText('تطبيق: ' + activeApp.name, w / 2, 195);
+      ctx.fillStyle = '#A8A2E6';
+      ctx.font = '13px system-ui, sans-serif';
+      ctx.fillText('بث شاشة الهاتف المباشر على ' + (connectedDevice ? connectedDevice.name : 'المتصفح'), w / 2, 228);
+    } else if (isCasting) {
+      ctx.font = '40px system-ui, sans-serif';
+      ctx.fillText('📱 ➔ 🖥️', w / 2, 145);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 18px system-ui, sans-serif';
+      ctx.fillText('شاشة الهاتف الكاملة معروضة الآن!', w / 2, 195);
+      ctx.fillStyle = '#A8A2E6';
+      ctx.font = '13px system-ui, sans-serif';
+      ctx.fillText('اختر أي تطبيق من القائمة أو سجّل الفيديو والتقط الصور', w / 2, 228);
+    } else {
+      ctx.font = '36px system-ui, sans-serif';
+      ctx.fillText('📺', w / 2, 145);
+      ctx.fillStyle = '#E0E0F0';
+      ctx.font = 'bold 16px system-ui, sans-serif';
+      ctx.fillText('شغّل البث من الهاتف أو جرّب التسجيل والتقاط الصور الآن', w / 2, 195);
+    }
+
+    requestAnimationFrame(drawBrowserStageFrame);
+  }
+  requestAnimationFrame(drawBrowserStageFrame);
+
+  // ===== خاصية التقاط الصور وتسجيل الفيديو في المعاينة =====
+  let capTotal = 0;
+  let browserRecording = false;
+  let browserMediaRecorder = null;
+  let browserChunks = [];
+  let browserRecSec = 0;
+  let browserRecTimerId = null;
+
+  function showBrowserMsg(text) {
+    const t = document.getElementById('browserToast');
+    t.textContent = text;
+    t.style.display = 'block';
+    clearTimeout(window.__bt);
+    window.__bt = setTimeout(() => { t.style.display = 'none'; }, 3600);
+  }
+
+  function captureBrowserPhoto() {
+    const fl = document.getElementById('browserFlash');
+    fl.style.opacity = '0.85';
+    setTimeout(() => { fl.style.opacity = '0'; }, 150);
+
+    const dataUrl = canvas.toDataURL('image/png');
+    const name = 'shadowTV_IMG_' + Date.now() + '.png';
+    appendCapturedCard('photo', dataUrl, name, '📸 صورة ملتقطة');
+    showBrowserMsg('✅ تم التقاط الصورة! يمكنك معاينتها أو تحميلها من الاستوديو بالأسفل.');
+  }
+
+  function toggleBrowserVideoRecord() {
+    if (!browserRecording) {
+      if (!canvas.captureStream || !window.MediaRecorder) {
+        showBrowserMsg('متصفحك الحالي لا يدعم MediaRecorder في المعاينة، لكنه يعمل عبر MP4 في تطبيق الأندرويد!');
+        return;
+      }
+      browserChunks = [];
+      const stream = canvas.captureStream(25);
+      browserMediaRecorder = new MediaRecorder(stream);
+      browserMediaRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) browserChunks.push(e.data);
+      };
+      browserMediaRecorder.onstop = () => {
+        const blob = new Blob(browserChunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const name = 'shadowTV_VID_' + Date.now() + '.webm';
+        appendCapturedCard('video', url, name, `🎬 فيديو (${browserRecSec} ث)`);
+        showBrowserMsg('✅ تم حفظ الفيديو المسجل! يمكنك تشغيله أو تنزيله من الاستوديو بالأسفل.');
+      };
+      browserMediaRecorder.start(300);
+      browserRecording = true;
+      browserRecSec = 0;
+      document.getElementById('browserRecTimer').textContent = '00:00';
+      document.getElementById('browserRecBadge').classList.add('active');
+      const btn = document.getElementById('btnBrowserRecord');
+      btn.classList.add('recording');
+      btn.textContent = '⏹️ إيقاف وحفظ الفيديو';
+
+      browserRecTimerId = setInterval(() => {
+        browserRecSec++;
+        const m = String(Math.floor(browserRecSec / 60)).padStart(2, '0');
+        const s = String(browserRecSec % 60).padStart(2, '0');
+        document.getElementById('browserRecTimer').textContent = m + ':' + s;
+      }, 1000);
+      showBrowserMsg('🔴 جاري تسجيل الفيديو من واجهة المتصفح… اضغط إيقاف عند الانتهاء.');
+    } else {
+      browserRecording = false;
+      clearInterval(browserRecTimerId);
+      document.getElementById('browserRecBadge').classList.remove('active');
+      const btn = document.getElementById('btnBrowserRecord');
+      btn.classList.remove('recording');
+      btn.textContent = '🔴 تسجيل فيديو';
+      try { browserMediaRecorder.stop(); } catch (_) {}
+    }
+  }
+
+  function appendCapturedCard(type, url, fileName, title) {
+    capTotal++;
+    document.getElementById('capCount').textContent = String(capTotal);
+    const hint = document.getElementById('emptyCapHint');
+    if (hint) hint.style.display = 'none';
+
+    const grid = document.getElementById('capturedGrid');
+    const div = document.createElement('div');
+    div.className = 'cap-card';
+    if (type === 'photo') {
+      div.innerHTML = `
+        <img src="${url}" alt="captured"/>
+        <div class="cap-card-foot">
+          <span>${title}</span>
+          <a class="cap-dl" href="${url}" download="${fileName}">تحميل</a>
+        </div>
+      `;
+    } else {
+      div.innerHTML = `
+        <video src="${url}" controls playsinline></video>
+        <div class="cap-card-foot">
+          <span>${title}</span>
+          <a class="cap-dl" href="${url}" download="${fileName}">تحميل</a>
+        </div>
+      `;
+    }
+    grid.prepend(div);
+  }
+
+  function clearGallery() {
+    capTotal = 0;
+    document.getElementById('capCount').textContent = '0';
+    document.getElementById('capturedGrid').innerHTML = `
+      <div id="emptyCapHint" style="grid-column:1/-1;color:#8888A4;font-size:12px;padding:8px 0;">
+        تم مسح الاستوديو. التقط صورة أو سجّل فيديو جديداً بالأعلى!
+      </div>
+    `;
   }
 
   renderDevices();

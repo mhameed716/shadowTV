@@ -2,6 +2,8 @@ package com.shadowtv.app.ui
 
 import android.app.Activity
 import android.app.Dialog
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -130,6 +132,19 @@ class AppsActivity : AppCompatActivity() {
             startService(stopIntent)
         }
 
+        binding.tvBrowserStudioLink.setOnClickListener {
+            val url = CastSessionManager.streamWebUrl.value
+            if (!url.isNullOrBlank()) {
+                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(ClipData.newPlainText("shadowTV Browser URL", url))
+                Toast.makeText(
+                    this,
+                    "تم نسخ رابط واجهة المتصفح: $url",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
         binding.etSearchApps.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -144,10 +159,16 @@ class AppsActivity : AppCompatActivity() {
             combine(
                 CastSessionManager.connectedDevice,
                 CastSessionManager.isCasting,
-                CastSessionManager.castStatusMessage
-            ) { device, casting, statusMsg ->
-                Triple(device, casting, statusMsg)
-            }.collect { (device, casting, statusMsg) ->
+                CastSessionManager.castStatusMessage,
+                CastSessionManager.streamWebUrl
+            ) { device, casting, statusMsg, webUrl ->
+                 arrayOf(device, casting, statusMsg, webUrl)
+            }.collect { arr ->
+                val device = arr[0] as? com.shadowtv.app.model.TvDevice
+                val casting = arr[1] as Boolean
+                val statusMsg = arr[2] as String
+                val webUrl = arr[3] as? String
+
                 binding.tvTargetTvName.text = if (device != null) {
                     "الشاشة المتصلة: ${device.displayTitle}"
                 } else {
@@ -160,6 +181,14 @@ class AppsActivity : AppCompatActivity() {
                     "البث المباشر للشاشة نشط الآن (إعدادات البث)"
                 } else {
                     "اعرض الشاشة حق الهاتف كاملة على الشاشة"
+                }
+
+                if (casting && !webUrl.isNullOrBlank()) {
+                    binding.tvBrowserStudioLink.visibility = View.VISIBLE
+                    binding.tvBrowserStudioLink.text =
+                        "🌐 واجهة المتصفح (تسجيل فيديو + التقاط صور): $webUrl (نسخ)"
+                } else {
+                    binding.tvBrowserStudioLink.visibility = View.GONE
                 }
             }
         }
